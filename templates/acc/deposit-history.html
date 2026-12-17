@@ -1,0 +1,113 @@
+{% extends 'acc/base.html' %}
+{% load static %}
+{% block content %}
+
+<body class="hold-transition dark-skin sidebar-mini theme-primary fixed">
+
+<div class="wrapper">
+
+	{% include 'acc/side.html' %}
+
+  <!-- Content Wrapper. Contains page content -->
+  <div class="content-wrapper">
+    <div class="container-full">
+      <!-- Content Header (Page header) -->	  
+      <div class="content-header">
+          <div class="d-flex align-items-center">
+              <div class="me-auto">
+                  <h4 class="page-title">Deposit History</h4>
+                  <div class="d-inline-block align-items-center">
+                      <nav>
+                          <ol class="breadcrumb">
+                              <li class="breadcrumb-item"><a href="{% url 'userurl:profile' %}"><i class="mdi mdi-home-outline"></i></a></li>
+                              <li class="breadcrumb-item">Transactions</li>
+                              <li class="breadcrumb-item active" aria-current="page">Deposit History</li>
+                          </ol>
+                      </nav>
+                  </div>
+              </div>
+          </div>
+      </div>
+
+      <!-- Main content -->
+      <section class="content">
+        <div class="container-fluid">
+          <div class="mb-20">
+            <a href="{% url 'userurl:my_trans' %}" class="btn btn-outline-primary btn-sm me-2">Trade-logs</a>
+            <a href="{% url 'userurl:deposit_history' %}" class="btn btn-primary btn-sm me-2">Deposit History</a>
+            <a href="{% url 'userurl:withdrawal_history' %}" class="btn btn-outline-primary btn-sm me-2">Withdrawal History</a>
+            <a href="{% url 'userurl:stakecryptohistory' %}" class="btn btn-outline-primary btn-sm">Stake History</a>
+          </div>
+
+          {% include 'messages.html' %}
+
+          <div class="row clearfix">
+            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+              <div class="card">
+                <div class="header d-flex justify-content-between align-items-center">
+                  <h2>Deposit Records</h2>
+                  <a href="{% url 'userurl:depo' %}" class="btn btn-success btn-sm">Make New Deposit</a>
+                </div>
+                <div class="body table-responsive">
+                  <table class="table table-hover">
+                    <thead>
+                      <tr> 											
+                        <th>ID</th> 											
+                        <th>Asset / Method</th>
+                        <th>Amount</th>
+                        <th>Destination Address</th>
+                        <th>Status</th>
+                        <th>Receipt</th>
+                        <th>Date</th> 										
+                      </tr> 
+                    </thead>
+                    <tbody>
+                      {% for item in deposits %}
+                      <tr>                                            
+                        <td>{{ item.id }}</td>
+                        <td>{{ item.name }}</td>
+                        <td><strong>${{ item.price }}</strong></td>                                            
+                        <td><code>{{ item.wallet }}</code></td>
+                        <td>
+                          {% if item.status == 'Successful' %}
+                            <span class="badge badge-success">Successful</span>
+                          {% elif item.status == 'Failed' %}
+                            <span class="badge badge-danger">Failed</span>
+                          {% else %}
+                            <span class="badge badge-warning">Processing</span>
+                          {% endif %}
+                        </td>
+                        <td>
+                          {% if item.image %}
+                            <a href="{{ item.image.url }}" target="_blank" class="btn btn-xs btn-info">View Receipt</a>
+                          {% else %}
+                            <span class="text-muted">None</span>
+                          {% endif %}
+                        </td>
+                        <td>{{ item.created|date:"M d, Y H:i" }}</td>
+                      </tr>
+                      {% empty %}
+                      <tr>
+                        <td colspan="7" class="text-center py-30">
+                          <p class="text-muted mb-10">No deposit records found.</p>
+                          <a href="{% url 'userurl:depo' %}" class="btn btn-primary btn-sm">Deposit Now</a>
+                        </td>
+                      </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- /.content -->
+    </div>
+  </div>
+  <!-- /.content-wrapper -->
+
+  <div class="control-sidebar-bg"></div>
+</div>
+</body>
+{% endblock content %}

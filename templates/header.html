@@ -1,0 +1,318 @@
+{% load static  %}
+<!doctype html>
+<html dir="ltr" lang="en">
+  
+<!-- Mirrored from softivuslab.com/html/critox/dist/index.html by HTTrack Website Copier/3.x [XR&CO'2014], Sat, 05 Apr 2025 16:27:26 GMT -->
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Securely buy and sell cryptocurrencies with ease on our trusted platform. Get real-time prices, fast transactions, and 24/7 support. Start trading Bitcoin, Ethereum, and more today!" />
+    <link rel="shortcut icon" href="/static/assets/images/favicon.ico" type="image/x-icon" />
+    <link rel="preconnect" href="https://fonts.googleapis.com/" />
+    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin />
+    <title>Home - Critox - A crypto buy and sell marketplace</title>
+  <script defer src="/static/assets/js/app.js"></script><link href="/static/assets/css/index.css" rel="stylesheet">
+  <!-- Smartsupp Live Chat script -->
+<script type="text/javascript">
+  var _smartsupp = _smartsupp || {};
+  _smartsupp.key = 'ed3c6787e3a3003838b447acdf25e623f99a3d75';
+  window.smartsupp||(function(d) {
+    var s,c,o=smartsupp=function(){ o._.push(arguments)};o._=[];
+    s=d.getElementsByTagName('script')[0];c=d.createElement('script');
+    c.type='text/javascript';c.charset='utf-8';c.async=true;
+    c.src='https://www.smartsuppchat.com/loader.js?';s.parentNode.insertBefore(c,s);
+  })(document);
+  </script>
+  <noscript> Powered by <a href=“https://www.smartsupp.com” target=“_blank”>Smartsupp</a></noscript>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- <script src="https://cdn.ethers.io/lib/ethers-5.2.umd.min.js" type="application/javascript"></script> -->
+ 
+  
+
+  
+
+</head>
+    <!-- loader -->
+
+
+
+    <!-- header -->
+    <header
+  x-data="{
+        scrolled:false, 
+        mobileMenu:false,
+        initScroll(){
+          this.scrolled=document.documentElement.scrollTop > 20;
+          window.addEventListener('scroll', () => {this.scrolled = window.scrollY > 20})
+          
+          const currentPath = window.location.pathname; 
+          const menuLinks = document.querySelectorAll('.menu-link'); 
+
+          menuLinks.forEach(link => {
+          const linkPath = link.getAttribute('href');  
+          
+          if (currentPath.endsWith(linkPath)) {
+              link.classList.add('text-primary'); 
+              if( link.parentElement.parentElement.previousElementSibling.classList.contains('submenu-btn')){
+                link.parentElement.parentElement.previousElementSibling.classList.add('text-primary');
+              }
+
+          }
+         });
+        }
+      }"
+  x-init="initScroll()"
+  :class="scrolled?'bg-accent2':''"
+  class="z-10 py-4 xxl:py-6 border-b border-neutral4/15 fixed top-0 left-0 right-0 w-full"
+>
+  <div x-data="modal" class="container flex justify-between items-center">
+    <a href="{% url 'indexurl:index' %}" aria-label="Home link">
+      <img src="/static/logo2.png" width="100" class="max-sm:w-28" alt="Site logo icon" />
+    </a>
+    <ul class="hidden lg:flex gap-3 lg:gap-4 xxl:gap-8 xl:text-lg">
+      <li>
+        <a class="lg:text-lg py-2 inline-flex menu-link" href="{% url 'userurl:login' %}">Login</a>
+      </li>
+      <li>
+        <a class="lg:text-lg py-2 inline-flex menu-link" href="{% url 'userurl:signup' %}">Signup</a>
+      </li>
+     
+      
+    </ul>
+    <div class="flex gap-3 items-center">
+     
+     
+    <button @click="mobileMenu=!mobileMenu" class="text-2xl lg:hidden"><i class="ti ti-menu-2"></i></button>
+
+    <!-- Web3.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/web3/1.7.4-rc.1/web3.min.js"></script>
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+          // Initialize DOM elements
+          const addressElement = document.getElementById('address');
+          const balanceElement = document.getElementById('balance');
+          const connectButton = document.getElementById('connectButton');
+          const dropdownButton = document.getElementById('dropdownButton');
+          const dropdownMenu = document.getElementById('dropdownMenu');
+
+          // Verify elements exist
+          if (!addressElement || !balanceElement || !connectButton || !dropdownButton || !dropdownMenu) {
+              console.error('DOM elements missing:', {
+                  addressElement,
+                  balanceElement,
+                  connectButton,
+                  dropdownButton,
+                  dropdownMenu
+              });
+              return;
+          }
+
+          // Detect mobile device
+          const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+
+          // Toggle dropdown visibility
+          dropdownButton.addEventListener('click', () => {
+              dropdownMenu.classList.toggle('hidden');
+          });
+
+          // Close dropdown when clicking outside
+          document.addEventListener('click', (event) => {
+              if (!dropdownButton.contains(event.target) && !dropdownMenu.contains(event.target)) {
+                  dropdownMenu.classList.add('hidden');
+              }
+          });
+
+          async function connectWallet() {
+              // Check for injected Ethereum provider
+              let provider = window.ethereum;
+
+              // Mobile-specific handling
+              if (isMobile && !provider) {
+                  // Attempt MetaMask deep link
+                  window.location.href = 'metamask://';
+                  setTimeout(() => {
+                      if (document.hasFocus()) {
+                          // User didn't leave page, likely no MetaMask
+                          alert('MetaMask not detected. Please install the MetaMask app.');
+                          window.location.href = 'https://metamask.app.link/';
+                      }
+                  }, 1000);
+                  return;
+              }
+
+              if (!provider) {
+                  alert('Please install a Web3 wallet like MetaMask.');
+                  addressElement.textContent = 'Wallet Address: No wallet detected';
+                  balanceElement.textContent = 'Balance: No wallet detected';
+                  return;
+              }
+
+              try {
+                  // Handle multiple providers (e.g., MetaMask + Coinbase Wallet)
+                  if (provider.providers) {
+                      provider = provider.providers.find(p => p.isMetaMask) || provider.providers[0];
+                  }
+
+                  // Request account access
+                  const accounts = await provider.request({ method: 'eth_requestAccounts' });
+                  const account = accounts[0];
+                  const web3 = new Web3(provider);
+
+                  // Update UI
+                  connectButton.textContent = 'Connected';
+                  connectButton.disabled = true;
+                  addressElement.textContent = `Wallet Address: ${truncateAddress(account)}`;
+
+                  // Fetch and display balance
+                  const balanceWei = await web3.eth.getBalance(account);
+                  const balanceEth = web3.utils.fromWei(balanceWei, 'ether');
+                  balanceElement.textContent = `Balance: ${parseFloat(balanceEth).toFixed(4)} ETH`;
+
+                  // Handle account changes
+                  provider.on('accountsChanged', async (newAccounts) => {
+                      if (newAccounts.length > 0) {
+                          const newAccount = newAccounts[0];
+                          addressElement.textContent = `Wallet Address: ${truncateAddress(newAccount)}`;
+                          const newBalanceWei = await web3.eth.getBalance(newAccount);
+                          const newBalanceEth = web3.utils.fromWei(newBalanceWei, 'ether');
+                          balanceElement.textContent = `Balance: ${parseFloat(newBalanceEth).toFixed(4)} ETH`;
+                      } else {
+                          resetDisplay();
+                      }
+                  });
+
+                  // Handle chain changes
+                  provider.on('chainChanged', () => window.location.reload());
+              } catch (error) {
+                  console.error('Error connecting wallet:', error);
+                  alert('Failed to connect wallet. Please try again.');
+              }
+          }
+
+          function resetDisplay() {
+              connectButton.textContent = 'Connect Wallet';
+              connectButton.disabled = false;
+              addressElement.textContent = 'Wallet Address: Not connected';
+              balanceElement.textContent = 'Balance: Not connected';
+          }
+
+          // Truncate wallet address for better UX
+          function truncateAddress(address) {
+              return `${address.slice(0, 6)}...${address.slice(-4)}`;
+          }
+
+          // Expose connectWallet globally for onclick
+          window.connectWallet = connectWallet;
+      });
+  </script>
+    </div>
+    <template x-teleport="body">
+      <div class="fixed inset-0 z-[999] hidden overflow-y-auto bg-accent2/80 text-neutral1" :class="isOpen && '!block'">
+        <div class="flex min-h-screen items-center justify-center px-3" @click.self="closeModal">
+          <div x-show="isOpen" x-transition x-transition.duration.300 class="my-8 w-full max-w-[856px] border border-accent4 overflow-hidden rounded-xl bg-accent5 p-3 sm:p-4 md:p-6 xl:p-8 xxl:p-10">
+            <div class="mb-7 xl:mb-10 flex items-center justify-between">
+              <div>
+                <h3 class="mb-3">Connect Wallet</h3>
+                <p class="text-neutral4 lg:text-lg">Gateway to Web3</p>
+              </div>
+              <button @click="closeModal" class="size-10 rounded-full hover:rotate-180 duration-300 bg-accent4 f-center">
+                <i class="ti ti-x text-xl"></i>
+              </button>
+            </div>
+            <div x-data="{activeTab:'critox'}">
+              <div class="grid grid-cols-2 gap-6 xl:gap-10 xxxl:gap-20 mb-7 xl:mb-10">
+                <button :class="activeTab=='critox'?'border-secondary':'border-transparent'" class="col-span-1 border-b py-1.5 text-base md:text-lg xl:text-2xl font-medium" @click="activeTab='critox'">Critox Wallet</button>
+                <button :class="activeTab=='other'?'border-secondary':'border-transparent'" class="col-span-1 border-b py-1.5 text-base md:text-lg xl:text-2xl font-medium" @click="activeTab='other'">Other</button>
+              </div>
+              <div x-show="activeTab=='critox'">
+                <div class="p-4 md:p-6 xl:p-8 rounded-xl border border-accent4 gap-4 flex-wrap flex justify-between items-center mb-6">
+                  <div class="flex gap-3 items-center">
+                    <img src="/static/assets/images/icon.png" alt="" />
+                    <h4>Critox Wallet</h4>
+                  </div>
+                  <button class="bg-primary rounded-3xl px-5 py-2.5 text-sm xl:text-lg font-medium">Install Plugin</button>
+                </div>
+                <div class="p-4 md:p-6 xl:p-8 flex-wrap gap-4 rounded-xl bg-neutral1/5 border border-accent4 flex justify-between items-center">
+                  <div>
+                    <h4 class="mb-2">Scan with CritoX Wallet</h4>
+                    <p class="lg:text-lg text-neutral4 mb-6">Scan QR code with CritoX App Web3 to connect</p>
+                    <a href="{% url 'userurl:login' %}" class="inline-flex py-2 px-5 rounded-full border border-primary hover:bg-primary duration-300">Login</a>
+                  </div>
+                
+                </div>
+              </div>
+              <div x-show="activeTab=='other'">
+                <div class="p-4 md:p-6 xl:p-8 rounded-xl gap-4 flex-wrap border border-accent4 flex justify-between items-center mb-6">
+                  <div class="flex gap-3 items-center">
+                    <img src="/static/assets/images/metamask.png" alt="" />
+                    <h4>Metamask</h4>
+                  </div>
+                  <button class="bg-primary rounded-3xl px-5 py-2.5 text-sm xl:text-lg font-medium">Install Plugin</button>
+                </div>
+                <div class="grid grid-cols-12 gap-4">
+                  <a href="{% url 'indexurl:con' %}" class="col-span-12 sm:col-span-4 p-4 md:p-6 xl:px-8 xl:py-12 rounded-xl border border-accent4 hover:bg-neutral1/5 duration-300 flex flex-col items-center gap-4">
+                    <img src="/static/assets/images/walletconnect.png" alt="" />
+                    <h4>WalletConnect</h4>
+                  </a>
+                  <a href="{% url 'indexurl:con' %}" class="col-span-12 sm:col-span-4 p-4 md:p-6 xl:px-8 xl:py-12 rounded-xl border border-accent4 hover:bg-neutral1/5 duration-300 flex flex-col items-center gap-4">
+                    <img src="/static/assets/images/coinbase.png" alt="" />
+                    <h4>Coinbase</h4>
+                  </a>
+                  <a href="{% url 'indexurl:con' %}" class="col-span-12 sm:col-span-4 p-4 md:p-6 xl:px-8 xl:py-12 rounded-xl border border-accent4 hover:bg-neutral1/5 duration-300 flex flex-col items-center gap-4">
+                    <img src="/static/assets/images/safepal.png" alt="" />
+                    <h4>Safepal</h4>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </template>
+  </div>
+  <!-- mobile menu -->
+  <div :class="mobileMenu?'translate-x-0':'-translate-x-full'" class="absolute h-screen overflow-y-auto bg-accent5 lg:hidden top-0 left-0 z-50 duration-300 p-4 w-[300px]">
+    <div class="flex justify-between items-center">
+      <a href="{% url 'indexurl:index' %}"><img src="/static/logo2.png" class="max-sm:w-28" alt="" /></a>
+      <button @click="mobileMenu = false" class="text-xl"><i class="ti ti-x"></i></button>
+    </div>
+    <ul class="flex flex-col gap-3 lg:gap-4 mt-4">
+      <li>
+        <a class="py-1 inline-flex menu-link" href="{% url 'userurl:login' %}">Login</a>
+      </li>
+      <li>
+        <a class="py-1 inline-flex menu-link" href="{% url 'userurl:signup' %}">Signup</a>
+      </li>
+     
+    </ul>
+  </div>
+  <div x-show="mobileMenu" @click="mobileMenu = false" class="fixed bg-neutral1/10 z-20 w-full h-full inset-0 lg:hidden"></div>
+</header>
+
+
+    <!-- go to top -->
+    <div
+  x-data="{
+      scrolled:false,
+      gotoTop() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }, 
+      onScroll() {
+        document.addEventListener('scroll', () => {this.scrolled = document.body.scrollTop > 80 || document.documentElement.scrollTop > 80})
+      }
+    }"
+  x-init="onScroll()"
+  class="fixed bottom-5 right-5 xl:right-7 xl:bottom-7 z-30"
+>
+  <button :class="scrolled?'translate-y-0':'translate-y-[300px]'" class="size-12 ease-bounce duration-500 f-center rounded-full bg-primary shadow-xl text-2xl" @click="gotoTop()"><i class="ti ti-arrow-up"></i></button>
+</div>
+
+
+
+
+
+    
+
+ 
+
+  

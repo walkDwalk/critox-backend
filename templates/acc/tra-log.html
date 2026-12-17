@@ -1,0 +1,138 @@
+{% extends 'acc/base.html' %}
+{% load static %}
+{% block content %}
+
+<body class="hold-transition dark-skin sidebar-mini theme-primary fixed">
+
+<div class="wrapper">
+
+
+
+	{% include 'acc/side.html' %}
+
+  <!-- Content Wrapper. Contains page content -->
+  <div class="content-wrapper">
+    <div class="container-full">
+      <!-- Content Header (Page header) -->	  
+      <div class="content-header">
+          <div class="d-flex align-items-center">
+              <div class="me-auto">
+                  <h4 class="page-title">Table</h4>
+                  <div class="d-inline-block align-items-center">
+                      <nav>
+                          <ol class="breadcrumb">
+                              <li class="breadcrumb-item"><a href="#"><i class="mdi mdi-home-outline"></i></a></li>
+                              <li class="breadcrumb-item" aria-current="page">Transactions</li>
+                              <li class="breadcrumb-item active" aria-current="page">Table</li>
+                          </ol>
+                      </nav>
+                  </div>
+              </div>
+              
+          </div>
+      </div>
+
+      <!-- Main content -->
+      <section class="content">
+        <div class="container-fluid">
+          <div class="block-header">
+            <h2>Transaction History</h2>
+          </div>
+          <div class="mb-20">
+            <a href="{% url 'userurl:my_trans' %}" class="btn btn-primary btn-sm me-2">Trade-logs</a>
+            <a href="{% url 'userurl:deposit_history' %}" class="btn btn-outline-primary btn-sm me-2">Deposit History</a>
+            <a href="{% url 'userurl:withdrawal_history' %}" class="btn btn-outline-primary btn-sm me-2">Withdrawal History</a>
+            <a href="{% url 'userurl:stakecryptohistory' %}" class="btn btn-outline-primary btn-sm">Stake History</a>
+          </div>
+      
+          <div class="row clearfix">
+            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+              <div class="card">
+                <div class="header">
+                  <h2>
+                    Recent Trading Activities
+                    <!-- <small>Basic example without any additional modification classes</small> -->
+                  </h2>
+                  <ul class="header-dropdown m-r--5">
+                    <li class="dropdown">
+                      <a href="javascript:void(0);" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
+                        <i class="material-icons">more_vert</i>
+                      </a>
+                      <ul class="dropdown-menu pull-right">
+                        <li><a href="javascript:void(0);">Action</a></li>
+                        <li><a href="javascript:void(0);">Another action</a></li>
+                        <li><a href="javascript:void(0);">Something else here</a></li>
+                      </ul>
+                    </li>
+                  </ul>
+                </div>
+                <div class="body table-responsive">
+                  <table class="table">
+                    <thead>
+                      <tr>
+                        <th>ID</th>
+                        <th>Date</th>
+                        <th>Trade Type</th>
+                        <th>Amount</th>
+                        <th>Symbol</th>
+                        <th>Units</th>
+                        <th>Trade Interval</th> 
+                        <th>Market</th>
+                        <th>Total Profit</th>
+                        <th>Status</th>	
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {% for i in con %}
+                      <tr>
+                        <td>{{i.id}}</td>
+                        <td style="{% if i.status == 'processing' %}color:yellow;{% endif %}">{{i.date | date}}</td>
+                        <td>{{i.trade_type}}</td>
+                        <td>${{i.amount}}</td>
+                        <td>{{i.symbol}}</td>
+                        <td>{{i.units}}</td>
+                        <td>{{i.trade_interval}} Minute(s)</td>
+                        
+                        <td>{{i.mode}}</td>
+                        {% if i.status == 'processing' %}
+                        <td style="color: yellow;">${{i.trade_profit |floatformat:2 }}</td>
+                        {% else %}
+                        <td style="color:{% if i.status == 'won' %}green{% else %}red {% endif %}" >${{i.trade_profit |floatformat:2 }}</td>
+                        {% endif %}
+                        <td style="{% if i.status == 'processing' %}color:yellow;{% endif %}">{{i.status}}</td>
+                      </tr>
+                      {% endfor %}
+                      
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+      
+        </div>
+      </section>
+      <!-- /.content -->
+    
+    </div>
+</div>
+  <!-- /.content-wrapper -->
+
+
+
+
+  <!-- Add the sidebar's background. This div must be placed immediately after the control sidebar -->
+  <div class="control-sidebar-bg"></div>
+
+</div>
+<!-- ./wrapper -->
+
+
+
+
+	<!-- Page Content overlay -->
+
+
+</body>
+
+{% endblock content %}

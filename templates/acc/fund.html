@@ -1,0 +1,290 @@
+{% extends 'acc/base.html' %}
+{% load static %}
+{% load humanize %}
+{% block content %}
+<body class="hold-transition dark-skin sidebar-mini theme-primary fixed">
+	
+<div class="wrapper">
+	<div id="loader"></div>
+
+    {% include 'acc/side.html' %}
+  <!-- Content Wrapper. Contains page content -->
+  <div class="content-wrapper">
+	  <div class="container-full">
+		<!-- Content Header (Page header) -->	  
+		<div class="content-header">
+			<div class="d-flex align-items-center">
+				<div class="me-auto">
+					<h4 class="page-title">Deposit</h4>
+					<div class="d-inline-block align-items-center">
+						<nav>
+							<ol class="breadcrumb">
+								<li class="breadcrumb-item btn btn-success "><a href="https://www.critoxfinance.com/deposit" class="text-white"><i class="mdi mdi-home-outline text-white"></i>Deposit with Web3 Wallet</a></li>
+								<li class="breadcrumb-item active" aria-current="page">Payment Methods</li>
+								<li></li>
+							</ol>
+						</nav>
+					</div>
+				</div>
+				
+			</div>
+		</div>
+
+		<!-- Main content -->
+		<section class="content">
+			<div class="container-fluid">
+				<div class="block-header">
+					<h2>Make Deposit</h2>
+					<p>You are to make deposit to your selected wallet. Scan your wallet barcode or copy the address to fund your trading profile</p>
+				</div>
+		
+		
+				<div class="row">
+					<div class="col-md-12">
+						<div class="card p-2 p-md-4">
+							
+							   
+								{% if first_crypto %}
+								<div class="card-body" style="margin: 15px;">
+						
+									<div style="width: 100%;">
+										<select class="form-control" id="wallet" onchange="changeWallet()">
+										{% for i in qs %}
+										<option value="{{i.id}}">{{ i.wallet }}</option>
+										{% endfor %}                 
+										</select>
+										<br>
+										
+									   
+		
+										<h4>
+												<img src="{% if first_crypto.wallet_qr_code %}{{first_crypto.wallet_qr_code.url}}{% endif %}" alt="" id="image" class="img-fluid" width="150" height="150" ><br>
+												<!-- <strong class="text-light">{{data.wallet}}</strong> -->
+										</h4>
+									</div>
+								
+									<div class="mt-5">
+											<h3 class="text-light">
+												<strong><span id="walletdata">{{first_crypto.wallet}}</span> Address:</strong>
+											</h3>
+											<div class="form-group">
+												<div class="mb-3 input-group">
+													<input type="text" class="form-control myInput readonly" value="{{first_crypto.wallet_address}}" id="address" readonly>
+													<div class="input-group-append">
+														<button class="btn btn-outline-secondary" onclick="myFunction()" type="button" id="button-addon2">
+															<!-- <i class="fas fa-copy" ></i> -->
+															<i data-feather="copy" ></i> Copy
+														</button>
+		
+													</div>
+													
+												</div>
+													<!-- <small class="text-light"><strong>Network Type:</strong>{{data.name}}</small> -->
+											</div>
+		
+									</div>
+																														<div>
+									<form method="post" action="" enctype="multipart/form-data">
+										{% csrf_token %}
+										{% include 'messages.html' %} 
+										<div class="form-group">
+											<small style="color: green;">Payment are confirmed within minutes</small>
+											<h5 class="text-light">
+											Please upload a screenshot of your deposit receipt for fast transaction
+											</h5>
+											<input type="file" name="image" class="form-control col-lg-4" required>
+										</div>
+										<label>Amount</label>
+										<input  type="text" class="form-control myInput " name="price" placeholder="Amount" required >
+										<input type="hidden" name="name" id="walletpost"  value="{{first_crypto.wallet}}">
+										<input type="hidden" name="user" value="{{user.username}}">
+										<input type="hidden" name="wallet" id="addresspost" value="{{first_crypto.wallet_address}}">
+										<br>
+										<div class="form-group">
+											<input type="submit" class="btn btn-success" value="Confirm Deposit">
+										</div> 
+									</form>                            
+																											
+																	
+								</div>
+								{% endif  %}
+		
+		
+							</div>
+					   
+					</div>
+					
+				</div>
+				</div>
+		
+				</div>
+		</section>
+		<script>
+			var walletlist = []
+			
+			function changeWallet(){
+				var wallet = document.querySelector('#wallet').value
+				console.log('wallet changed...', wallet)
+		
+				var url = '/user/payments/'+wallet+'/'
+		token = document.querySelector("input[name=csrfmiddlewaretoken]").value
+		fetch(url,
+		{
+		// body: new URLSearchParams(formData),
+		method: 'get',
+		headers:{
+		'X-CSRFTOKEN': token
+		}
+		
+		}).then(res => res.json()).then(function(data) {
+		console.log(data, 'data..')
+		document.querySelector('#image').src = data['image']
+		document.querySelector('#walletdata').innerHTML = data['wallet']
+		document.querySelector('#walletpost').value = data['wallet']
+		document.querySelector('#address').value = data['wallet_address']
+		document.querySelector('#addresspost').value = data['wallet_address']
+		
+		// var status = data['status']
+		// var data1 = data['data']
+		// if(status =='error'){
+		//     $.notify(data1, "error");
+		//     document.querySelector('#errordiv').innerHTML = data1
+		//     return;
+		// }
+		
+		// document.querySelector('#closeformmodal').click()
+		// document.querySelector('#opensuccess').click()
+		
+		
+		})
+		
+			}
+			function openWallet(){
+				console.log("opennn")
+				const select = document.getElementById('wallet');
+				select.click();
+		
+		
+			}
+			function myFunction(wallet) {
+				/* Get the text field */
+				var copyText = document.getElementById("address");
+				/* Select the text field */
+				copyText.select();
+				copyText.setSelectionRange(0, 99999); /* For mobile devices */
+				/* Copy the text inside the text field */
+				document.execCommand("copy");
+				/* Alert the copied text */
+				//alert("Copied the text: " + copyText.value);
+				alert("Wallet Copied");
+				}
+		
+				// Function to copy text to clipboard using the Clipboard API
+		function copyToClipboard(text) {
+		navigator.clipboard.writeText(text)
+		.then(() => {
+		console.log('Text copied to clipboard');
+		alert('Wallet Copied!')
+		})
+		.catch(err => {
+		console.error('Unable to copy text: ', err);
+		});
+		}
+		</script>
+		<script type="text/javascript">
+		
+			var stripe = Stripe("pk_test_51JP8qpSBWKZBQRLPUIfQVYfUGly65fb1LiPUwAUajKy1nVM9Rvly3v3hQLvXnRqrWCrnUNz1qPQHNSxE689tSAoL00B1iOTNfd");
+			var elements = stripe.elements();
+			var style = {
+				base: {
+					color: "#32325d",
+				}
+			};
+			const paybtn = document.querySelector('#stripesubmit');
+			console.log(paybtn);
+			paybtn.disabled = true;
+		
+			var card = elements.create("card", { style: style });
+			card.mount("#card-element");
+		
+			function checkcardforerrors() {
+					card.on('change', function(event) {
+					if (event.error) {
+						swal("Error", event.error.message, "error");
+						paybtn.disabled = true;
+					} else {
+						paybtn.disabled = false;
+					}
+				});
+			}
+			checkcardforerrors();
+			
+			var form = document.getElementById('payment-form');
+		
+			form.addEventListener('submit', function(ev) {
+				paybtn.disabled = true;
+				ev.preventDefault();
+				checkcardforerrors();
+				document.getElementById('spinner').classList.remove('d-none');
+				document.getElementById('buttontext').classList.add('d-none');
+				
+				// If the client secret was rendered server-side as a data-secret attribute
+				// on the <form> element, you can retrieve it here by calling `form.dataset.secret`
+				var clientSecret = "";
+				stripe.confirmCardPayment(clientSecret, {
+					payment_method: {
+						card: card,
+						billing_details: {
+							name: "ewaen"
+						}
+					}
+				}).then(function(result) {
+					if (result.error) {
+						swal("Error", 'There was an error processing your payment, Please try deposit again from deposit page', "error");
+						console.log(result.error.message);
+					} else {
+						// The payment has been processed!
+						if (result.paymentIntent.status === 'succeeded') {
+							$.ajax({
+								 url: "https://app.bitfinnex.org/dashboard/submit-stripe-payment",
+								type: 'POST',
+								data:$('#selectform').serialize(),
+								success: function (data) {
+									swal("Success", data.success, "success");
+									setTimeout(function(){window.location.replace("https://app.bitfinnex.org/dashboard/accounthistory"); }, 3000);
+								},
+								error: function (error) {
+									alert('Error Submiting Payment Data');
+									console.log(error);
+								},
+							});
+						}
+					}
+				});
+				
+			});
+		</script>
+		<!-- /.content -->
+	  
+	  </div>
+  </div>
+  <!-- /.content-wrapper -->
+ 
+ 
+ 
+  
+  <!-- Add the sidebar's background. This div must be placed immediately after the control sidebar -->
+  <div class="control-sidebar-bg"></div>
+</div>
+<!-- ./wrapper -->
+	
+	
+	<!-- Page Content overlay -->
+	
+	
+	
+	
+
+</body>
+
+{% endblock content %}

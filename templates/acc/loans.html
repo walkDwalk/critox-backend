@@ -1,0 +1,169 @@
+s{% extends 'acc/base.html' %}
+{% load static %}
+{% block content %}
+<body class="hold-transition dark-skin sidebar-mini theme-primary fixed">
+
+<div class="wrapper">
+
+
+
+	{% include 'acc/side.html' %}
+
+  <!-- Content Wrapper. Contains page content -->
+   <!-- Content Wrapper. Contains page content -->
+   <div class="content-wrapper">
+	  <div class="container-full">
+		<!-- Main content -->
+		<section class="content">			
+			<div class="row">
+				<div class="col-12">
+					<script type="text/javascript" src="https://files.coinmarketcap.com/static/widget/coinPriceBlock.js"></script><div id="coinmarketcap-widget-coin-price-block" coins="3408,7186,8290,5426,10603" currency="USD" theme="dark" transparent="true" show-symbol-logo="true"></div>			
+				</div>
+				
+								
+			
+				
+				<div class="col-xl-8 col-12">
+					<div class="box">
+						<!-- <ul class="nav nav-tabs" role="tablist">
+							<li class="nav-item">
+								<a class="nav-link active" data-bs-toggle="tab" href="#limit" role="tab">Limit</a>
+							</li>
+							<li class="nav-item">
+								<a class="nav-link" data-bs-toggle="tab" href="#market" role="tab">Market</a>
+							</li>
+							<li class="nav-item">
+								<a class="nav-link" data-bs-toggle="tab" href="#stoplimit" role="tab">Stop-Limit</a>
+							</li>
+						</ul> -->
+					<!-- templates/add_liquidity.html -->
+                    <h1>Lending Pools</h1>
+                    {% if messages %}
+                      <ul class="messages">
+                        {% for message in messages %}
+                          <li{% if message.tags %} class="{{ message.tags }}"{% endif %}>{{ message }}</li>
+                        {% endfor %}
+                      </ul>
+                    {% endif %}
+                    {% for pool in pools %}
+                      <div>
+                        <h3>{{ pool.name }}</h3>
+                        <p>Total Deposits: {{ pool.total_deposits }} ETH | Total Loans: {{ pool.total_loans }} ETH</p>
+                        <p>Interest Rate: {{ pool.interest_rate }}%</p>
+                        <a href="{% url 'userurl:lend' pool.id %}"class="btn btn-success">Lend</a>
+                        <a href="{% url 'userurl:borrow' pool.id %}" class="btn btn-danger">Borrow</a>
+                      </div>
+                    {% endfor %}
+                    
+                    <h2>Your Positions</h2>
+                    <div id="positions">
+                      {% for position in positions %}
+                        <div class="position" data-position-id="{{ position.id }}">
+                          <p>{{ position.pool.name }}</p>
+                          <p>Deposited: {{ position.deposit_amount }} ETH</p>
+                          <p>Borrowed: {{ position.loan_amount }} ETH (Collateral: {{ position.collateral_amount }} ETH)</p>
+                          <p>Interest Earned: <span class="interest" data-position-id="{{ position.id }}">0</span> ETH</p>
+                          <p>Debt Owed: <span class="debt" data-position-id="{{ position.id }}">0</span> ETH</p>
+                          {% if position.deposit_amount > 0 %}
+                            <a href="{% url 'userurl:withdraw_loan' position.id %}" class="btn btn-danger">Withdraw</a>
+                          {% endif %}
+                          {% if position.loan_amount > 0 %}
+                            <a href="{% url 'userurl:repay' position.id %}" class="btn btn-success">Repay</a>
+                          {% endif %}
+                        </div>
+                      {% empty %}
+                        <p>No positions yet.</p>
+                      {% endfor %}
+                    </div>
+                    
+                    <script>
+                      const positionsData = {{ positions_data|json_script:"positions-data" }};
+                      </script>
+                      <script>
+                      function calculateInterest(position) {
+                        if (position.deposit_amount <= 0) return 0;
+                        const now = new Date();
+                        const start = new Date(position.start_time);
+                        const timeElapsed = (now - start) / (1000 * 60 * 60 * 24 * 365);
+                        const share = position.deposit_amount / position.pool_total_deposits;
+                        const interest = share * position.interest_rate * timeElapsed * position.pool_total_deposits;
+                        return interest.toFixed(6);
+                      }
+                      function calculateDebt(position) {
+                        if (position.loan_amount <= 0) return 0;
+                        const now = new Date();
+                        const start = new Date(position.start_time);
+                        const timeElapsed = (now - start) / (1000 * 60 * 60 * 24 * 365);
+                        const debt = position.loan_amount + (position.loan_amount * position.interest_rate / 100 * timeElapsed);
+                        return debt.toFixed(6);
+                      }
+                      function updateInterestAndDebt() {
+                        positionsData.forEach(position => {
+                          const interest = calculateInterest(position);
+                          const debt = calculateDebt(position);
+                          const interestElement = document.querySelector(`.interest[data-position-id="${position.id}"]`);
+                          const debtElement = document.querySelector(`.debt[data-position-id="${position.id}"]`);
+                          if (interestElement) interestElement.textContent = interest;
+                          if (debtElement) debtElement.textContent = debt;
+                        });
+                      }
+                      setInterval(updateInterestAndDebt, 1000);
+                      updateInterestAndDebt();
+                    </script>
+                    
+                    <style>
+                      .messages { list-style: none; padding: 10px; }
+                      .messages .error { color: red; }
+                      .messages .success { color: green; }
+                    </style>
+					</div>	
+				
+				</div>
+                <div class="col-xl-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h4 class="card-title">Important Information</h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="important-info">
+                                <ul>
+                                    <li>
+                                        <i class="mdi mdi-checkbox-blank-circle"></i>
+                                        For security reasons, we process withdrawals by review once a day. For
+                                        more information in this policy. Please chat Admin via live chat.
+                                    </li>
+                                   
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+			</div>
+		</section>
+		<!-- /.content -->
+	  </div>
+  </div>
+      </section>
+      <!-- /.content -->
+    </div>
+</div>
+  <!-- /.content-wrapper -->
+
+
+
+
+  <!-- Add the sidebar's background. This div must be placed immediately after the control sidebar -->
+  <div class="control-sidebar-bg"></div>
+
+</div>
+<!-- ./wrapper -->
+
+
+
+
+	<!-- Page Content overlay -->
+
+
+</body>
+
+{% endblock content %}

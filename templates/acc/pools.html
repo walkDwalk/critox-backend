@@ -1,0 +1,118 @@
+{% extends 'acc/base.html' %}
+{% load static %}
+{% block content %}
+
+<body class="hold-transition dark-skin sidebar-mini theme-primary fixed">
+
+<div class="wrapper">
+
+
+
+	{% include 'acc/side.html' %}
+
+  <!-- Content Wrapper. Contains page content -->
+  <div class="content-wrapper">
+    <div class="container-full">
+      <!-- Content Header (Page header) -->	  
+      <div class="content-header">
+          <div class="d-flex align-items-center">
+              <div class="me-auto">
+                  <h4 class="page-title">Liquidity</h4>
+                  <div class="d-inline-block align-items-center">
+                      <nav>
+                          <ol class="breadcrumb">
+                              <li class="breadcrumb-item"><a href="#"><i class="mdi mdi-home-outline"></i></a></li>
+                              <li class="breadcrumb-item" aria-current="page">Transactions</li>
+                              <li class="breadcrumb-item active" aria-current="page">Table</li>
+                          </ol>
+                      </nav>
+                  </div>
+              </div>
+              
+          </div>
+      </div>
+
+      <!-- Main content -->
+      <section class="content">
+        <div class="row clearfix">
+			<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+				<div class="card">
+					<!-- templates/pools.html -->
+<h1>Liquidity Pools</h1>
+{% for pool in pools %}
+  <div>
+    <h3>{{ pool.name }}</h3>
+    <p>{{ pool.token_a }}: {{ pool.total_liquidity_a }} | {{ pool.token_b }}: {{ pool.total_liquidity_b }}</p>
+    <p>Reward Rate: {{ pool.reward_rate }}%</p>
+    <a href="{% url 'userurl:add_liquidity' pool.id %}" class="btn btn-success">Add Liquidity</a>
+  </div>
+{% endfor %}
+
+<h2>Your Positions</h2>
+{% for position in positions %}
+  <div>
+    <p>{{ position.pool.name }}: {{ position.amount_a }} {{ position.pool.token_a }} / {{ position.amount_b }} {{ position.pool.token_b }}</p>
+    <p>Reward Earned: {{ position.calculate_reward }}</p>
+    <a href="{% url 'userurl:withdraw_liquidity' position.id %}" class="btn btn-danger">Withdraw</a>
+  </div>
+{% empty %}
+  <p>No positions yet.</p>
+{% endfor %}
+				</div>
+			</div>
+		</div>
+      </section>
+      <!-- Pass positions data to JS -->
+<script>
+    const positionsData = {{ positions_data|json_script:"positions-data" }};
+  </script>
+  
+  <script>
+    function calculateReward(position) {
+      const now = new Date();
+      const addedAt = new Date(position.added_at);
+      const timeElapsed = (now - addedAt) / (1000 * 60 * 60 * 24 * 365); // Fraction of a year
+      const poolShare = position.amount_a / position.pool_total_a;
+      const reward = poolShare * position.pool_reward_rate * timeElapsed * position.pool_total_a;
+      return reward.toFixed(6); // Round to 6 decimals
+    }
+  
+    function updateRewards() {
+      positionsData.forEach(position => {
+        const reward = calculateReward(position);
+        const rewardElement = document.querySelector(`.reward[data-position-id="${position.id}"]`);
+        if (rewardElement) {
+          rewardElement.textContent = reward;
+        }
+      });
+    }
+  
+    // Update rewards every second
+    setInterval(updateRewards, 1000);
+    // Initial update
+    updateRewards();
+  </script>
+      <!-- /.content -->
+    
+    </div>
+</div>
+  <!-- /.content-wrapper -->
+
+
+
+
+  <!-- Add the sidebar's background. This div must be placed immediately after the control sidebar -->
+  <div class="control-sidebar-bg"></div>
+
+</div>
+<!-- ./wrapper -->
+
+
+
+
+	<!-- Page Content overlay -->
+
+
+</body>
+
+{% endblock content %}

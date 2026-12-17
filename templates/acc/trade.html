@@ -1,0 +1,393 @@
+s{% extends 'acc/base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block content %}
+
+<body class="hold-transition dark-skin sidebar-mini theme-primary fixed">
+	<div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+		<div class="modal-dialog" >
+		  <div class="modal-content" style="background-color: #1a2035;">
+			<div class="modal-header">
+			  <h5 class="modal-title" id="exampleModalLabel" style="color: white;">Trade</h5>
+			  <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+				<span aria-hidden="true">&times;</span>
+			  </button>
+			</div>
+			{% if cryptocreated == False %}
+			<div class="modal-body">
+			<p>You do not have a crypto wallet</p>
+			<a href="{% url 'userurl:depo' %}"><button class="btn btn-primary">Create now</button> </a>
+		  </div>
+			{% else %}
+			<div class="modal-body">
+				<form> {% csrf_token %}
+					<div class="row">
+						<div class="col-md-12" id="cryptopopup">
+	
+						</div>
+					</div> 
+	
+					<div class="form-group col-md-12">
+						<!-- <label>Currency</label>
+						<select class="form-control" name="crypto_name" id="crypto_name" onchange="changeCrypto('{{btc_dollar_balance}}', '{{eth_dollar_balance}}')">
+						  {% for i in cryptolist %}
+						  <option value="{{ i.crypto_name }}" {% if i.crypto_name == 'BITCOIN' %}selected {% endif %} >{{ i.crypto_name }}</option>
+						  {% endfor %}
+						</select> -->
+						<!-- <input type="text" class="form-control" id="currency" disabled style="color: white !important; background-color: transparent !important;"> -->
+					</div>
+					<div class="form-group col-md-12">
+						<label>Balance</label>
+						<input type="text" id="crypto_balance" value="$ {{request.user.accountbalance}}" class="form-control" id="currency" disabled style="color: white !important; background-color: transparent !important;">
+					</div>
+	
+	
+					<div class="row">
+					   
+						<div class="form-group col-md-4" style="" id="amountdiv" >
+							
+							<label>Amount</label>
+							<input type="number" value="0" id="amount1" name="amount" class="form-control">
+						</div>
+	
+						<div class="form-group col-md-4">
+							<label>Units</label>
+							<select class="form-control" id="units">
+								<!-- <option>Units</option> -->
+								<option value="1">1</option>
+								<option value="2">2</option>
+								<option value="3">3</option>
+								<option value="4">4</option>
+								<option value="5">5</option>
+								<option value="6">6</option>
+								<option value="7">7</option>
+								<option value="8">8</option>
+								<option value="9">9</option> 
+								<option value="10">10</option>
+							</select>
+						</div>
+						<div class="form-group col-md-4">
+							<label>Time</label>
+							<select class="form-control" id="time">
+								<option value="5"> 5 Minutes</option>
+								<option value="10">10 Minutes</option>
+								<option value="15">15 Minutes</option>   
+								<option value="20">20 Minutes</option>   
+								<option value="25">25 Minutes</option>   
+								<option value="30">30 Minutes</option>     
+								<option value="35">35 Minute</option>
+								<option value="40">40 Minutes</option>
+								<option value="45">45 Minutes</option>   
+								<option value="50">50 Minutes</option>   
+								<option value="55">55 Minutes</option>   
+								<option value="60">60 Minutes</option>                
+							</select>
+						</div>
+					</div>
+					<div class="row">
+						<!-- <div class="form-group col-md-4">
+							<label>Custom Amount</label>
+							<input type="checkbox" class="form-control" id="customamount" name="customamount" onchange="customAmount()">
+						</div> -->
+						<!-- <div class="form-group col-md-4">
+							<label>Amount</label>
+							<input type="number" value="0" name="amount" class="form-control">
+						</div> -->
+					</div>
+	
+					<p id="modetext"></p>
+					<p style="color: red;" id="errordiv"></p>
+					<p style="color: green; display: none;" id="loadingdiv">Loading... </p>
+				</form>
+			</div>
+			<div class="modal-footer">
+			  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" id="closeformmodal" >Close</button>
+			  <button type="button" class="btn btn-primary" onclick="submitData()">Open This Trade</button>
+			</div>
+			{% endif %}
+		  </div>
+		</div>
+	</div>
+	
+	<!-- Modal -->
+	<div class="errordivdata">
+		<a  data-toggle="modal" data-target="#successModal" id="opensuccess">.</a>
+	</div>
+	<div class="modal fade" id="successModal" tabindex="-1" aria-labelledby="successModalLabel" aria-hidden="true">
+		<div class="modal-dialog" >
+		  <div class="modal-content" style="background-color: #1a2035;">
+			<div class="modal-header">
+			  <h5 class="modal-title" id="successModalLabel" style="color: white;">SUCCESS</h5>
+			  <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+				<span aria-hidden="true">&times;</span>
+			  </button>
+			</div>
+			<div class="modal-body">
+				<form> {% csrf_token %}
+					<div class="row">
+					   <P>TRADE PLACES SUCESSFULLY</P>
+					</div>
+	
+					<div class="row">
+					   
+					</div>
+	
+					<p id="modetext"></p>
+				</form>
+			</div>
+			<div class="modal-footer">
+			  
+			  <a href="/user/transaction-history/"><button type="button" class="btn btn-primary">OKAY</button></a>
+			</div>
+		  </div>
+		</div>
+	</div>
+<div class="wrapper">
+
+
+
+	{% include 'acc/side.html' %}
+
+  <!-- Content Wrapper. Contains page content -->
+   <!-- Content Wrapper. Contains page content -->
+   <div class="content-wrapper">
+	  <div class="container-full">
+		<!-- Main content -->
+		<section class="content">
+			<div class="container-fluid">
+				<div class="block-header">
+					<h2>Trade</h2>
+				</div>
+		
+				<div class="row">
+					<div class="col-xl-12">
+						<div class="row">
+		
+						
+						
+							<ul class="nav nav-pills">
+							  <li class="nav-item">
+								
+								<a class="nav-link {% if mode == 'crypto' %}active {% endif %}" href="/user/trade/?mode=crypto">Crypto</a>
+							  </li>
+			
+							  <li class="nav-item">
+								<a class="nav-link {% if mode == 'stocks' %}active {% endif %}"   href="/user/trade/?mode=stocks">Stocks</a>
+							  </li>
+							  <li class="nav-item">
+								<a class="nav-link {% if mode == 'forex' %}active {% endif %}" href="/user/trade/?mode=forex">Forex</a>
+							  </li>
+							  <li class="nav-item">
+								<a class="nav-link {% if mode == 'indices' %}active {% endif %}" href="/user/trade/?mode=indices">Indices</a>
+							  </li>
+							</ul>
+						  </div>
+		
+		
+						  <div class="row">
+							{% for i in qs %}
+											<div class="col-sm-6 col-lg-3" style="margin-top: 64px;">
+												{% autoescape off %}
+												{{i.market_graph }}
+											{% endautoescape %}
+											<div style="background-color: black;width: 97%;">
+			
+											
+											<div style="display: flex; flex-direction: row; justify-content: space-between;">
+												<button  class="btn" data-toggle="modal" style="background-color: black !important; color: white;" data-target="#exampleModal" onclick="changeTrade('{{i.id}}', 'buy')">Buy</button>
+												
+												<button class="btn" style="background-color: black !important; color: white;" data-toggle="modal" data-target="#exampleModal"  onclick="changeTrade('{{i.id}}', 'sell')">Sell</button>
+											</div>
+										</div>
+												<!-- <div class="p-3 card bg-dark shadow">
+													<div class="d-flex align-items-center">
+														<span class="mr-3 stamp stamp-md bg-secondary">
+															<i class="fa fa-dollar-sign"></i>
+														</span>
+														<div>
+															<h5 class="mb-1 text-light"><b>${{user.accountbalance}}.00</b></h5>
+															<small class="text-muted">Account Balance</small>
+														</div>
+													</div>
+												</div> -->
+											</div>
+							{% endfor %}           
+									
+						</div>
+					</div>				
+				</div>
+		
+		  </div>
+		</section>
+		
+		<script>
+			mode = ''
+			id = ''
+			function customAmount(){
+				
+				// var customamount = document.querySelector('#customamount').value
+				// console.log('custom amount....', customamount)
+				// var checkBox = document.getElementById("customamount");
+		// if (checkBox.checked) {
+		//   // Checkbox is checked
+		//   console.log('yes it is checked')
+		//   packagediv = document.querySelector('#packagediv')
+		//   amountdiv = document.querySelector('#amountdiv')
+		//   packagediv.style.display = 'none'
+		//   amountdiv.style.display = 'block'
+		// } else {
+		//   // Checkbox is not checked
+		//   console.log('not checked..')
+		//   packagediv = document.querySelector('#packagediv')
+		//   amountdiv = document.querySelector('#amountdiv')
+		//   packagediv.style.display = 'block'
+		//   amountdiv.style.display = 'none'
+		// }
+			}
+			
+		
+		
+		
+			function submitData(){
+			  document.getElementById('loadingdiv').style.display = 'block'
+			  balance = '{{ request.user.accountbalance }}'
+			  dollar_rate = 0
+			  crypto_name = ''
+		   
+				// if (crypto_name=='BITCOIN'){
+				// balance = '{{btc_dollar_balance}}'
+				// dollar_rate = '{{ btc_dollar_rate }}'
+				// }
+				// if (crypto_name=='ETHEREUM'){
+				// balance = '{{ eth_dollar_balance }}'
+				// dollar_rate = '{{ eth_dollar_rate }}'
+				// }
+		
+				units = document.querySelector('#units').value
+				time = document.querySelector('#time').value
+		
+				amount = document.querySelector('#amount1').value
+		
+				if(Number(balance)<Number(amount)){       
+					document.querySelector('#errordiv').innerHTML = 'Insufficient funds'     
+					$.notify("Insufficient funds", "error");
+					document.getElementById('loadingdiv').style.display = 'none'
+					return;
+				}
+				if(amount==''){
+					document.querySelector('#errordiv').innerHTML = 'Enter Amount!'
+					$.notify("Enter Amount!", "error");
+					document.getElementById('loadingdiv').style.display = 'none'
+					return;
+				}
+				if(units=='Units'){
+					document.querySelector('#errordiv').innerHTML = 'Enter Unit!'
+					$.notify("Enter Unit!", "error");
+					document.getElementById('loadingdiv').style.display = 'none'
+					return;
+				}
+		
+				let  formData = new FormData()
+				formData.append('amount', amount)
+				formData.append('units', units)
+				formData.append('time', time)
+				formData.append('mode', mode)
+				formData.append('id', id)
+				formData.append('balance', balance)      
+				formData.append('rate', dollar_rate)     
+				formData.append('crypto_name', crypto_name)  
+				var url = '/user/posttrade'
+				 
+				
+				token = document.querySelector("input[name=csrfmiddlewaretoken]").value
+				fetch(url,
+				{
+				body: new URLSearchParams(formData),
+				method: 'post',
+				headers:{
+				'X-CSRFTOKEN': token
+				}
+		
+		
+				}).then(res => res.json()).then(function(data) {
+				  document.getElementById('loadingdiv').style.display = 'none'
+					console.log(data, 'data..')
+				var status = data['status']
+				var data1 = data['data']
+		
+				if(status =='error'){
+					$.notify(data1, "error");
+					document.querySelector('#errordiv').innerHTML = data1
+					return;
+				}
+				
+				document.querySelector('#closeformmodal').click()
+				document.querySelector('#opensuccess').click()
+				setInterval(redirectFunction, 500);
+				
+		
+				})
+				}
+		
+		
+		   function changeTrade(id1, mode1){
+			// $.notify("Enter Amount!", "error");
+			mode = mode1
+			id = id1
+			if(mode=='buy'){
+				document.querySelector('#modetext').innerHTML = 'YOU ARE BUYING THE UNDERLYING ASSET'
+			}
+			if(mode=='sell'){
+				document.querySelector('#modetext').innerHTML = 'YOU ARE SELLING THE UNDERLYING ASSET'
+			}
+			// $.notify("BOOM!", "error");
+			var url = '/user/getstake/' + id1
+			// document.querySelector('#cryptopopup').innerHTML = content
+			let  formData = new FormData()
+			fetch(url,
+		{
+		body: new URLSearchParams(formData),
+		method: 'post',
+		// headers:{
+		// 'X-CSRFTOKEN': token
+		// }
+		
+		
+		}).then(res => res.json()).then(function(data) {
+			console.log(data, 'data..')
+		document.querySelector('#cryptopopup').innerHTML = data['data']   
+		
+		
+		})
+		
+			}
+		
+		</script>
+		<!-- /.content -->
+	  </div>
+  </div>
+      </section>
+      <!-- /.content -->
+    </div>
+</div>
+  <!-- /.content-wrapper -->
+
+
+
+
+  <!-- Add the sidebar's background. This div must be placed immediately after the control sidebar -->
+  <div class="control-sidebar-bg"></div>
+
+</div>
+<!-- ./wrapper -->
+
+
+
+
+	<!-- Page Content overlay -->
+
+
+</body>
+
+{% endblock content %}

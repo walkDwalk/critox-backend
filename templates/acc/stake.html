@@ -1,0 +1,527 @@
+s{% extends 'acc/base.html' %}
+{% load static %}
+{% block content %}
+<script type="text/javascript">
+    //// Get the CryptoCurrency Information from the API
+    jQuery.ajax({
+      url: "https://min-api.cryptocompare.com/data/pricemulti",
+      data: "fsyms=BTC,ETH,DASH,LTC&tsyms=USD",
+      dataType : 'json',
+    }).done(function(data) {
+      // console.log( "BTC : " + data.BTC.USD + ", ETH : " + data.ETH.USD + ", DASH : " + data.DASH.USD, LTC : " + data.LTC.USD);
+      jQuery(".dashCoin").html('$' + data.DASH.USD);
+      jQuery(".ethCoin").html('$' + data.ETH.USD);
+      jQuery(".bitCoin").html('$' + data.BTC.USD);
+      jQuery(".liteCoin").html('$' + data.LTC.USD);
+    }).fail(function() {
+      console.log( "API error" );
+    });
+  </script>
+<body class="hold-transition dark-skin sidebar-mini theme-primary fixed">
+
+<div class="wrapper">
+
+
+
+	{% include 'acc/side.html' %}
+
+  <!-- Content Wrapper. Contains page content -->
+  <div class="content-wrapper">
+    <div class="container-full">
+      <!-- Content Header (Page header) -->
+      <div class="content-header">
+          <div class="d-flex align-items-center">
+              <div class="me-auto">
+                  <h4 class="page-title">Crypto Summary</h4>
+                  <div class="d-inline-block align-items-center">
+                      <nav>
+                          <ol class="breadcrumb">
+                              <li class="breadcrumb-item"><a href="#"><i class="mdi mdi-home-outline"></i></a></li>
+                              <li class="breadcrumb-item" aria-current="page">Analyses</li>
+                              <li class="breadcrumb-item active" aria-current="page">Crypto Summary</li>
+                          </ol>
+                      </nav>
+                  </div>
+              </div>
+              
+          </div>
+      </div>
+      <!-- Main content -->
+      <section class="content">			
+        <div class="errordivdata">
+          <a  data-toggle="modal" data-target="#successModal" id="opensuccess">.</a>
+      </div>
+      <div class="modal fade" id="successModal" tabindex="-1" aria-labelledby="successModalLabel" aria-hidden="true">
+          <div class="modal-dialog" >
+            <div class="modal-content" >
+              <div class="modal-header">
+                <h5 class="modal-title" id="successModalLabel">SUCCESS</h5>
+                <button type="button" class="close" class="btn btn-danger" data-dismiss="modal">
+                  <span aria-hidden="true">&times;</span>
+                </button>
+              </div>
+              <div class="modal-body">
+                  <form> {% csrf_token %}
+                      <div class="row">
+                         <P>TRADE PLACES SUCESSFULLY</P>
+                      </div>
+      
+                      <div class="row">
+                         
+                      </div>
+      
+                      <p id="modetext"></p>
+                  </form>
+              </div>
+              <div class="modal-footer">
+                
+                <a href="/user/stakecrypto-history"><button type="button" class="btn btn-primary">OKAY</button></a>
+              </div>
+            </div>
+          </div>
+      </div>
+      
+      <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+          <div class="modal-dialog" >
+            <div class="modal-content" >
+              <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">New Staking</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                  <span aria-hidden="true">&times;</span>
+                </button>
+              </div>
+              {% if cryptocreated == False %}
+              <div class="modal-body">
+              <p>You do not have a crypto wallet</p>
+              <a href="{% url 'userurl:depo' %}"><button class="btn btn-primary">Create now</button> </a>
+            </div>
+              {% else %}
+              <div class="modal-body">
+               
+                
+                  <form> {% csrf_token %}
+                      <div class="row">
+                          <div class="col-md-12" id="cryptopopup">
+      
+                          </div>
+                      </div>
+      
+                      <div class="row">
+                    
+                          <div class="form-group col-md-12">
+                              <label>Balance</label>
+                              <input type="text" id="crypto_balance" value="$ {{request.user.accountbalance}}" class="form-control" id="currency" disabled >
+                          </div>
+                          <div class="form-group col-md-12">
+                              
+                              <label > 
+                                <span >Enter amount in USD</span> 
+                                <span style="color: green;">Profit: $<span id="profitspan"></span> </span> 
+                              </label>
+                              <input placeholder="Enter Amount" onkeyup="amountChange()" type="number" class="form-control" id="amountcurrency" >
+                          </div>
+                     
+                          <div class="form-group col-md-12">
+                              <label > <span >Select Elapse Date</span> <span style="color: green;" id="roispan"></span> </label>
+                              <!-- <select class="form-control show-tick">
+                                <option value="">-- Please select --</option>
+                                <option value="10">10</option>
+                                <option value="20">20</option>
+                                <option value="30">30</option>
+                                <option value="40">40</option>
+                                <option value="50">50</option>
+                            </select>
+                             -->
+                              <select class="form-control" id="elapsedate" onchange="changeElapseDate()">
+                                  <option value="14 Days"> 14 Days</option>
+                                  <option value="30 Days">30 Days</option>
+                                  <option value="2 Months">2 Months</option>            
+                                  <option value="6 Months">6 Months</option>            
+                                  <option value="12 Months">12 Months</option>                   
+                              </select>
+                          </div>
+                      </div>
+                      <p style="color: red;" id="errordiv"></p>
+                      <p style="color: green; display: none;" id="loadingdiv">Loading... </p>
+                      <p>Note: Staking reward/profit depends on amount staked and its duration. Select a higher elapse date to get the most out of staking</p>
+                  </form>
+                   
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal" id="closeformmodal" >Close</button>
+                <button type="button" class="btn btn-primary" onclick="submitData('{{dollar_balance}}', '{{dollar_rate}}')">Open This Trade</button>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+      </div>
+      
+      <div class="modal fade" id="successModal" tabindex="-1" aria-labelledby="successModalLabel" aria-hidden="true">
+          <div class="modal-dialog" >
+            <div class="modal-content" >
+              <div class="modal-header">
+                <h5 class="modal-title" id="successModalLabel" >SUCCESS</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                  <span aria-hidden="true">&times;</span>
+                </button>
+              </div>
+              <div class="modal-body">
+                  <form> {% csrf_token %}
+                      <div class="row">
+                         <P>TRADE PLACES SUCESSFULLY</P>
+                      </div>
+      
+                      <div class="row">
+                         
+                      </div>
+      
+                      <p id="modetext"></p>
+                  </form>
+              </div>
+              <div class="modal-footer">
+                
+                <a href="/user/transaction-history/"><button type="button" class="btn btn-primary">OKAY</button></a>
+              </div>
+            </div>
+          </div>
+      </div>
+  
+  <!-- The Modal -->
+  <div class="modal" id="myModal">
+      <div class="modal-dialog">
+        <div class="modal-content">
+    
+          <!-- Modal Header -->
+          <div class="modal-header">
+            <h4 class="modal-title">Modal Heading</h4>
+            <button type="button" class="btn-close" data-dismiss="modal"></button>
+          </div>
+    
+          <!-- Modal body -->
+          <div class="modal-body">
+            Modal body..
+          </div>
+    
+          <!-- Modal footer -->
+          <div class="modal-footer">
+            <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+          </div>
+    
+        </div>
+      </div>
+    </div>
+   
+  
+    <!-- Content Wrapper. Contains page content -->
+    <section class="content">
+      <div class="container-fluid">
+        <div class="block-header">
+          <h2>Transaction</h2>
+      
+          <div class="row">
+            <div class="col-12">
+              <div class="box">
+                <div class="box-body">
+                <script type="text/javascript" src="https://files.coinmarketcap.com/static/widget/coinMarquee.js"></script>
+                  <div id="coinmarketcap-widget-marquee" coins="1,1027,825,1839,5805,1975,5994,3890,4687,74,1799,1518,1966,7186,7083" currency="USD" theme="dark" transparent="false" show-symbol-logo="true"></div>
+                </div>
+              </div>
+            </div>
+          </div>		
+          <div class="row">
+            <div class="col-12">
+              <div class="row"> 
+                            {% for i in qs %}
+                            <div class="col-md-4">
+                                <div class="card">
+                                    <img src="{% if i.image %}{{i.image.url}}{% else %}''{% endif %}"  class="img-fluid" style="width: 50px; height: 50px; margin-left: 15px;" />
+                                    <div class="card-body">
+                                      <h5 class="card-title">{{i.name}}</h5>
+                                      <small>{{i.short_name}}</small>
+                                      <p class="card-text" style="color: green;">
+                                        Minimum Roi: {{i.roi}}%
+                                      </p>
+                                      <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal" onclick="changeCurrency('{{i.name}}', '{{i.id}}', '{{ i.day_14_roi }}', '{{ i.day_30_roi }}', '{{ i.month_2_roi }}', '{{ i.month_6_roi }}', '{{ i.month_12_roi }}')">Stake {{i.name}}
+                                        
+                                      </button>
+    
+                                      <!-- <a href="#" class="btn btn-primary"  data-toggle="modal" data-target="#exampleModal" onclick="changeCurrency('{{i.name}}', '{{i.id}}', '{{ i.day_14_roi }}', '{{ i.day_30_roi }}', '{{ i.month_2_roi }}', '{{ i.month_6_roi }}', '{{ i.month_12_roi }}')">Stake {{i.name}}</a> -->
+                                    </div>
+                                  </div>
+                            </div>
+                            {% endfor %}
+    
+                <!-- <div class="col-lg-4 col-12">
+                  <div class="box">
+                    <div class="box-body">
+                      <script type="text/javascript" src="https://files.coinmarketcap.com/static/widget/currency.js"></script><div class="coinmarketcap-currency-widget" data-currencyid="1" data-base="USD" data-secondary="" data-ticker="true" data-rank="true" data-marketcap="true" data-volume="true" data-statsticker="true" data-stats="USD"></div>
+                    
+                    </div>
+                  </div>
+                </div> -->
+                
+              </div>
+                      
+                  
+              
+            </div>
+            
+    
+          </div>
+    
+    
+        </div>
+      </div>  
+    </section>
+  
+    <script>
+      var name = ''
+      var id = ''    
+      var day_14_roi = ''
+      var day_30_roi = ''
+      var month_2_roi = ''
+      var month_6_roi = '' 
+      var month_12_roi = ''
+      var profit  = ''
+      function changeCrypto(btc_balance, eth_balance){
+        crypto_name = document.getElementById("crypto_name").value 
+        crypto_balance = document.getElementById("crypto_balance")
+        console.log(crypto_name)
+        if (crypto_name=='BITCOIN'){
+          crypto_balance.value =  `$ ${btc_balance}`
+        }
+        if (crypto_name=='ETHEREUM'){
+          crypto_balance.value = `$ ${eth_balance}`
+        }
+        
+      }
+      
+      function submitData(){
+        document.getElementById('loadingdiv').style.display = 'block'
+        balance = '{{ request.user.accountbalance }}'
+        dollar_rate = 0
+        crypto_name = ''
+   
+        // if (crypto_name=='BITCOIN'){
+        //   balance = '{{btc_dollar_balance}}'
+        //   dollar_rate = '{{ btc_dollar_rate }}'
+        // }
+        // if (crypto_name=='ETHEREUM'){
+        //   balance = '{{ eth_dollar_balance }}'
+        //   dollar_rate = '{{ eth_dollar_rate }}'
+        // }
+        console.log(crypto_name, 'the balance is', balance, 'reate is ')
+          console.log('submitted,..', '{{btc_dollar_balance}}', '{{eth_dollar_balance}}')
+          document.querySelector('#errordiv').innerHTML = ''
+          var amountcurrency = document.querySelector('#amountcurrency').value        
+          var elapsedate = document.querySelector('#elapsedate').value 
+          currency = name
+          expected_profit = profit
+          
+          
+          if(Number(balance)<Number(amountcurrency)){            
+              alert("Insufficient funds", "error");
+              document.querySelector('#errordiv').innerHTML = 'Insufficient funds'
+              document.getElementById('loadingdiv').style.display = 'none'
+              return;
+          }
+          if(amountcurrency==''){
+              alert("Enter Amount!", "error");
+              document.querySelector('#errordiv').innerHTML = 'Enter Amount!'     
+              document.getElementById('loadingdiv').style.display = 'none'       
+              return;
+          }
+          if(amountcurrency==''){
+              alert("Enter Amount!", "error");
+              document.querySelector('#errordiv').innerHTML = 'Enter Amount!' 
+              document.getElementById('loadingdiv').style.display = 'none'           
+              return;
+          }
+  
+          let  formData = new FormData()
+          formData.append('amount', amountcurrency)
+          formData.append('elapsedate', elapsedate)
+          formData.append('currency', currency)
+          formData.append('expected_profit', expected_profit)    
+          formData.append('balance', balance)      
+          formData.append('rate', dollar_rate)  
+          formData.append('crypto_name', crypto_name)  
+          
+          console.log('amount', 'rate', amountcurrency, dollar_rate)      
+          var url = '/user/stakecrypto'
+          token = document.querySelector("input[name=csrfmiddlewaretoken]").value
+          fetch(url,
+          {
+          body: new URLSearchParams(formData),
+          method: 'post',
+          headers:{
+          'X-CSRFTOKEN': token
+          }
+  
+          }).then(res => res.json()).then(function(data) {
+            document.getElementById('loadingdiv').style.display = 'none'
+              console.log(data, 'data..')
+          var status = data['status']
+          var data1 = data['data']
+          if(status =='error'){
+              alert(data1, "error");
+              document.querySelector('#errordiv').innerHTML = data1
+              return;
+          }
+          
+          document.querySelector('#closeformmodal').click()
+          document.querySelector('#opensuccess').click()
+          
+  
+          })
+          }
+  
+      function changeCurrency(name1, id1, day_14_roi1, day_30_roi1, month_2_roi1, month_6_roi1, month_12_roi1){
+          name = name1 
+          id = id1
+          
+          day_14_roi = day_14_roi1
+          day_30_roi = day_30_roi1
+          month_2_roi = month_2_roi1
+          month_6_roi = month_6_roi1
+          month_12_roi = month_12_roi1
+  
+          document.querySelector('#currency').value = name1
+      }
+      function amountChange(){
+          
+          var amountcurrency = document.querySelector('#amountcurrency').value        
+          var elapsedate = document.querySelector('#elapsedate').value 
+          if(elapsedate=='14 Days'){
+              var percentage = ((Number(amountcurrency)/100) * Number(day_14_roi)).toFixed(2)
+              document.querySelector('#profitspan').innerHTML = percentage
+              document.querySelector('#roispan').innerHTML = "Roi: " + day_14_roi + '%'
+          }
+          if(elapsedate=='30 Days'){
+              var percentage = ((Number(amountcurrency)/100) * Number(day_30_roi)).toFixed(2)
+              document.querySelector('#profitspan').innerHTML = percentage
+              document.querySelector('#roispan').innerHTML = "Roi: " + day_30_roi + '%'
+          }
+          if(elapsedate=='2 Months'){
+              var percentage = ((Number(amountcurrency)/100) * Number(month_2_roi)).toFixed(2)
+              document.querySelector('#profitspan').innerHTML = percentage
+              document.querySelector('#roispan').innerHTML = "Roi: " + month_2_roi + '%'
+          }
+          if(elapsedate=='6 Months'){
+              var percentage = ((Number(amountcurrency)/100) * Number(month_6_roi)).toFixed(2)
+              document.querySelector('#profitspan').innerHTML = percentage
+              document.querySelector('#roispan').innerHTML = "Roi: " + month_6_roi + '%'
+          }
+          if(elapsedate=='12 Months'){
+              var percentage = ((Number(amountcurrency)/100) * Number(month_12_roi)).toFixed(2)
+              document.querySelector('#profitspan').innerHTML = percentage
+              document.querySelector('#roispan').innerHTML = "Roi: " + month_12_roi + '%'
+          }
+          profit = percentage
+      }
+  
+      function changeElapseDate(){
+          var amountcurrency = document.querySelector('#amountcurrency').value        
+          var elapsedate = document.querySelector('#elapsedate').value 
+          if(elapsedate=='14 Days'){
+              var percentage = ((Number(amountcurrency)/100) * Number(day_14_roi)).toFixed(2)
+              document.querySelector('#profitspan').innerHTML = percentage
+              document.querySelector('#roispan').innerHTML = "Roi: " + day_14_roi + '%'
+          }
+          if(elapsedate=='30 Days'){
+              var percentage = ((Number(amountcurrency)/100) * Number(day_30_roi)).toFixed(2)
+              document.querySelector('#profitspan').innerHTML = percentage
+              document.querySelector('#roispan').innerHTML = "Roi: " + day_30_roi + '%'
+          }
+          if(elapsedate=='2 Months'){
+              var percentage = ((Number(amountcurrency)/100) * Number(month_2_roi)).toFixed(2)
+              document.querySelector('#profitspan').innerHTML = percentage
+              document.querySelector('#roispan').innerHTML = "Roi: " + month_2_roi + '%'
+          }
+          if(elapsedate=='6 Months'){
+              var percentage = ((Number(amountcurrency)/100) * Number(month_6_roi)).toFixed(2)
+              document.querySelector('#profitspan').innerHTML = percentage
+              document.querySelector('#roispan').innerHTML = "Roi: " + month_6_roi + '%'
+          }
+          if(elapsedate=='12 Months'){
+              var percentage = ((Number(amountcurrency)/100) * Number(month_12_roi)).toFixed(2)
+              document.querySelector('#profitspan').innerHTML = percentage
+              document.querySelector('#roispan').innerHTML = "Roi: " + month_12_roi + '%'
+          }
+          profit = percentage
+      }
+  
+  
+  
+  </script>
+      </section>
+      <!-- /.content -->
+    </div>
+</div>
+  <!-- /.content-wrapper -->
+
+
+
+
+  <!-- Add the sidebar's background. This div must be placed immediately after the control sidebar -->
+  <div class="control-sidebar-bg"></div>
+
+</div>
+<!-- ./wrapper -->
+
+
+
+
+	<!-- Page Content overlay -->
+
+
+</body>
+<script>
+  //calculate Tip
+function calculateInvestment() {
+var investAmt = document.getElementById("investamt").value;
+var investYr = document.getElementById("investyr").value;
+var interestRate = document.getElementById("intrate").value;
+
+//validate input
+if (investAmt === "" || investYr == 0 || interestRate === "") {
+  alert("Please enter values");
+  return;
+}
+
+//check to see if this input is empty or less than or equal to 1
+if (interestRate === "" || interestRate <= 1) {
+  interestRate = 1;
+  document.getElementById("yieldamount").style.display = "block";
+} else {
+  document.getElementById("yieldamount").style.display = "block";
+}
+
+//calculate tip
+var total = [investAmt * (interestRate / 100) * investYr];
+
+var grandTotal = parseFloat(total) + parseFloat(investAmt);
+
+//round to two decimal places
+grandTotal = Math.round(grandTotal * 100) / 100;
+
+//next line allows us to always have two digits after decimal point
+grandTotal = grandTotal.toFixed(2);
+
+//display the tip
+document.getElementById("investyield").style.display = "block";
+document.getElementById("yield").innerHTML = grandTotal;
+}
+
+//hide the tip amount on load
+document.getElementById("investyield").style.display = "none";
+document.getElementById("yieldamount").style.display = "none";
+
+//click to call function
+document.getElementById("calculate").onclick = function() {
+calculateInvestment();
+};
+
+</script>
+
+{% endblock content %}

@@ -1,0 +1,99 @@
+s{% extends 'acc/base.html' %}
+{% load static %}
+{% block content %}
+<body class="hold-transition dark-skin sidebar-mini theme-primary fixed">
+
+<div class="wrapper">
+
+
+
+	{% include 'acc/side.html' %}
+
+  <!-- Content Wrapper. Contains page content -->
+   <!-- Content Wrapper. Contains page content -->
+   <div class="content-wrapper">
+	  <div class="container-full">
+		<!-- Main content -->
+		<section class="content">			
+			<div class="row">
+				<div class="col-12">
+					<script type="text/javascript" src="https://files.coinmarketcap.com/static/widget/coinPriceBlock.js"></script><div id="coinmarketcap-widget-coin-price-block" coins="3408,7186,8290,5426,10603" currency="USD" theme="dark" transparent="true" show-symbol-logo="true"></div>			
+				</div>
+				
+								
+			
+				
+				<div class="col-xl-8 col-12">
+					<div class="box">
+						<!-- <ul class="nav nav-tabs" role="tablist">
+							<li class="nav-item">
+								<a class="nav-link active" data-bs-toggle="tab" href="#limit" role="tab">Limit</a>
+							</li>
+							<li class="nav-item">
+								<a class="nav-link" data-bs-toggle="tab" href="#market" role="tab">Market</a>
+							</li>
+							<li class="nav-item">
+								<a class="nav-link" data-bs-toggle="tab" href="#stoplimit" role="tab">Stop-Limit</a>
+							</li>
+						</ul> -->
+					<!-- templates/add_liquidity.html -->
+                    <h1>Lend to {{ pool.name }}</h1>
+                   
+                    <form method="POST">
+                      {% csrf_token %}
+                      {% include 'messages.html' %}
+                      <label>Amount :</label>
+                      <input type="number" step="0.000001" name="amount" required>
+                      <button type="submit" class="btn btn-danger">Lend</button>
+                    </form>
+					</div>	
+				
+				</div>
+                <div class="col-xl-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h4 class="card-title">Important Information</h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="important-info">
+                                <ul>
+                                    <li>
+                                        <i class="mdi mdi-checkbox-blank-circle"></i>
+                                        For security reasons, we process withdrawals by review once a day. For
+                                        more information in this policy. Please chat Admin via live chat.
+                                    </li>
+                                   
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+			</div>
+		</section>
+		<!-- /.content -->
+	  </div>
+  </div>
+      </section>
+      <!-- /.content -->
+    </div>
+</div>
+  <!-- /.content-wrapper -->
+
+
+
+
+  <!-- Add the sidebar's background. This div must be placed immediately after the control sidebar -->
+  <div class="control-sidebar-bg"></div>
+
+</div>
+<!-- ./wrapper -->
+
+
+
+
+	<!-- Page Content overlay -->
+
+
+</body>
+
+{% endblock content %}

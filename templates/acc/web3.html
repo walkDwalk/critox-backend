@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connect Wallet with Mobile dApp Browser</title>
+    
+    <!-- Web3 Dependencies -->
+    <script src="https://cdn.jsdelivr.net/npm/web3@1.5.2/dist/web3.min.js"></script>
+    
+    <!-- Web3Modal v1 -->
+    <script src="https://unpkg.com/web3modal@1.9.12/dist/index.js"></script>
+    <script src="https://unpkg.com/@walletconnect/web3-provider@1.8.0/dist/umd/index.min.js"></script>
+    
+    <!-- Local CSS -->
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <style>
+        /* Web3Modal Styles */
+        .web3modal-modal-lightbox {
+            z-index: 999 !important;
+        }
+        .web3modal-modal-card {
+            background: #1a1a1a !important;
+            border-radius: 12px !important;
+            padding: 20px !important;
+        }
+        .web3modal-provider-container {
+            background: #2a2a2a !important;
+            border-radius: 8px !important;
+            padding: 15px !important;
+            margin: 10px 0 !important;
+            cursor: pointer !important;
+            transition: all 0.2s ease !important;
+        }
+        .web3modal-provider-container:hover {
+            background: #3a3a3a !important;
+        }
+        .web3modal-provider-name {
+            color: #ffffff !important;
+            font-size: 16px !important;
+            font-weight: 500 !important;
+        }
+        .web3modal-provider-description {
+            color: #888888 !important;
+            font-size: 14px !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Web3 Wallet Connector</h1>
+        
+        <!-- Network Toggle -->
+        <div class="mb-4">
+            <button id="networkToggle" class="btn btn-secondary">
+                Switch to Solana
+            </button>
+            <p id="networkStatus" class="network-status">Current Network: Ethereum</p>
+        </div>
+
+        <!-- Connect Wallet Button -->
+        <button id="connectButton" class="btn btn-primary">
+            Connect Wallet
+        </button>
+
+        <!-- Dropdown for Wallet Info -->
+        <div class="dropdown">
+            <button id="dropdownButton" class="dropdown-button">
+                Wallet Info
+                <svg class="dropdown-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                </svg>
+            </button>
+            <div id="dropdownMenu" class="dropdown-menu">
+                <p id="address" class="dropdown-item break-all">Wallet Address: Not connected</p>
+                <p id="balance" class="dropdown-item">Balance: Not connected</p>
+                <button id="depositButton" class="dropdown-item" disabled>
+                    Deposit
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Deposit Modal -->
+    <div id="depositModal" class="modal">
+        <div class="modal-content">
+            <h2 class="modal-title">Deposit Funds</h2>
+            <p class="modal-text">Enter amount in USD (minimum $100)</p>
+            <input id="depositInput" type="number" step="0.01" min="100" placeholder="Amount in USD" class="modal-input">
+            <div class="modal-actions">
+                <button id="cancelDeposit" class="btn btn-secondary">Cancel</button>
+                <button id="submitDeposit" class="btn btn-primary" disabled>Submit</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application Script -->
+    <script>
+        // Initialize application
+        function initApp() {
+            // Initialize DOM elements
+            const elements = {
+                addressElement: document.getElementById('address'),
+                balanceElement: document.getElementById('balance'),
+                connectButton: document.getElementById('connectButton'),
+                dropdownButton: document.getElementById('dropdownButton'),
+                dropdownMenu: document.getElementById('dropdownMenu'),
+                depositButton: document.getElementById('depositButton'),
+                networkToggle: document.getElementById('networkToggle'),
+                networkStatus: document.getElementById('networkStatus'),
+                depositModal: document.getElementById('depositModal'),
+                depositInput: document.getElementById('depositInput'),
+                cancelDeposit: document.getElementById('cancelDeposit'),
+                submitDeposit: document.getElementById('submitDeposit')
+            };
+
+            // Network state
+            let currentNetwork = 'ethereum';
+            let web3, solana, connectedAccount;
+
+            // Detect mobile device
+            function isMobile() {
+                return /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+            }
+
+            console.log('WalletConnectProvider:', window.WalletConnectProvider);
+            if (isMobile() && !window.WalletConnectProvider) {
+                alert('WalletConnectProvider failed to load. Please check your internet connection or try again later.');
+            }
+
+            // Provider options for desktop (all wallets)
+            const desktopProviderOptions = {
+                'custom-walletconnect': {
+                    display: {
+                        logo: 'https://raw.githubusercontent.com/WalletConnect/walletconnect-assets/master/Logo/Blue%20(Default)/Logo.svg',
+                        name: 'WalletConnect',
+                        description: 'Connect to your mobile wallet'
+                    },
+                    package: window.WalletConnectProvider,
+                    options: {
+                        infuraId: "53312edcc5754a28b156bc423a3ac425"
+                    }
+                },
+                'injected': {
+                    display: {
+                        logo: 'https://raw.githubusercontent.com/MetaMask/brand-resources/master/SVG/metamask-fox.svg',
+                        name: 'MetaMask',
+                        description: 'Connect to your MetaMask Wallet'
+                    },
+                    package: null
+                },
+                'custom-metamask': {
+                    display: {
+                        logo: 'https://raw.githubusercontent.com/MetaMask/brand-resources/master/SVG/metamask-fox.svg',
+                        name: 'MetaMask',
+                        description: 'Connect to your MetaMask Wallet'
+                    },
+                    package: null,
+                    connector: async () => {
+                        if (window.ethereum) {
+                            await window.ethereum.request({ method: 'eth_requestAccounts' });
+                            return window.ethereum;
+                        }
+                        throw new Error('MetaMask not found');
+                    }
+                }
+            };
+
+            // Provider options for mobile (only WalletConnect)
+            const mobileProviderOptions = {
+                walletconnect: {
+                    package: window.WalletConnectProvider.default || window.WalletConnectProvider,
+                    options: {
+                        infuraId: "53312edcc5754a28b156bc423a3ac425"
+                    }
+                }
+            };
+
+            // Use the appropriate provider options
+            const providerOptions = isMobile() ? mobileProviderOptions : desktopProviderOptions;
+
+            const web3Modal = new Web3Modal.default({
+                network: "mainnet",
+                cacheProvider: true,
+                providerOptions,
+                disableInjectedProvider: false,
+                theme: {
+                    background: "rgb(26, 26, 26)",
+                    main: "rgb(255, 255, 255)",
+                    secondary: "rgb(136, 136, 136)",
+                    border: "rgba(195, 195, 195, 0.14)",
+                    hover: "rgb(58, 58, 58)"
+                }
+            });
+
+            // Add connect button event listener
+            elements.connectButton.addEventListener('click', async () => {
+                try {
+                    elements.connectButton.disabled = true;
+                    elements.connectButton.textContent = 'Connecting...';
+                    
+                    const provider = await web3Modal.connect();
+                    web3 = new Web3(provider);
+                    const accounts = await web3.eth.getAccounts();
+                    
+                    if (accounts && accounts.length > 0) {
+                        connectedAccount = accounts[0];
+                        elements.addressElement.textContent = `Wallet Address: ${truncateAddress(connectedAccount)}`;
+                        elements.depositButton.disabled = false;
+                        await updateBalance(connectedAccount);
+                    } else {
+                        throw new Error('No accounts found.');
+                    }
+
+                    // Subscribe to accounts change
+                    provider.on("accountsChanged", async (accounts) => {
+                        if (accounts.length > 0) {
+                            connectedAccount = accounts[0];
+                            elements.addressElement.textContent = `Wallet Address: ${truncateAddress(connectedAccount)}`;
+                            await updateBalance(connectedAccount);
+                        } else {
+                            resetDisplay();
+                        }
+                    });
+
+                    // Subscribe to chain change
+                    provider.on("chainChanged", () => window.location.reload());
+
+                    // Subscribe to provider disconnection
+                    provider.on("disconnect", () => {
+                        resetDisplay();
+                    });
+
+                } catch (error) {
+                    console.error('Failed to connect wallet:', error);
+                    alert('Failed to connect wallet: ' + (error.message || error));
+                    resetDisplay();
+                } finally {
+                    elements.connectButton.disabled = false;
+                    elements.connectButton.textContent = 'Connect Wallet';
+                }
+            });
+
+            // Event listeners
+            elements.dropdownButton.addEventListener('click', () => {
+                elements.dropdownMenu.classList.toggle('show');
+            });
+
+            document.addEventListener('click', (event) => {
+                if (!elements.dropdownButton.contains(event.target) && !elements.dropdownMenu.contains(event.target)) {
+                    elements.dropdownMenu.classList.remove('show');
+                }
+            });
+
+            elements.networkToggle.addEventListener('click', () => {
+                currentNetwork = currentNetwork === 'ethereum' ? 'solana' : 'ethereum';
+                elements.networkToggle.textContent = `Switch to ${currentNetwork === 'ethereum' ? 'Solana' : 'Ethereum'}`;
+                elements.networkStatus.textContent = `Current Network: ${currentNetwork.charAt(0).toUpperCase() + currentNetwork.slice(1)}`;
+                resetDisplay();
+            });
+
+            elements.depositButton.addEventListener('click', () => {
+                openDepositModal();
+            });
+
+            elements.cancelDeposit.addEventListener('click', () => {
+                closeDepositModal();
+            });
+
+            elements.submitDeposit.addEventListener('click', async () => {
+                await initiateDeposit();
+            });
+
+            elements.depositInput.addEventListener('input', () => {
+                const value = parseFloat(elements.depositInput.value);
+                elements.submitDeposit.disabled = isNaN(value) || value < 100;
+            });
+
+            // Modal controls
+            function openDepositModal() {
+                if (!connectedAccount) {
+                    showToast('Please connect your wallet first.');
+                    return;
+                }
+                elements.depositModal.classList.add('show');
+                elements.depositInput.value = '';
+                elements.depositInput.focus();
+                elements.submitDeposit.disabled = true;
+            }
+
+            function closeDepositModal() {
+                elements.depositModal.classList.remove('show');
+            }
+
+            // Toast notification
+            function showToast(message, type = 'error') {
+                Toastify({
+                    text: message,
+                    duration: 5000,
+                    gravity: 'top',
+                    position: 'right',
+                    backgroundColor: type === 'error' ? '#ef4444' : '#10b981',
+                }).showToast();
+            }
+
+            async function updateBalance(address) {
+                try {
+                    const balanceWei = await web3.eth.getBalance(address);
+                    const balanceEth = web3.utils.fromWei(balanceWei, 'ether');
+                    elements.balanceElement.textContent = `Balance: ${parseFloat(balanceEth).toFixed(4)} ETH`;
+                } catch (error) {
+                    console.error('Error updating balance:', error);
+                    elements.balanceElement.textContent = 'Balance: Error fetching';
+                }
+            }
+
+            async function initiateDeposit() {
+                const usdValue = parseFloat(elements.depositInput.value);
+                if (isNaN(usdValue) || usdValue < 100) {
+                    showToast('Please enter a valid amount of at least $100.');
+                    return;
+                }
+
+                elements.submitDeposit.disabled = true;
+                elements.submitDeposit.textContent = 'Processing...';
+                try {
+                    closeDepositModal();
+                    if (currentNetwork === 'ethereum') {
+                        await depositEthereum(usdValue);
+                    } else {
+                        await depositSolana(usdValue);
+                    }
+                    showToast('Deposit initiated successfully!', 'success');
+                } catch (error) {
+                    console.error('Deposit error:', error);
+                    showToast('Deposit failed: ' + (error.message || 'Unknown error'));
+                } finally {
+                    elements.submitDeposit.disabled = false;
+                    elements.submitDeposit.textContent = 'Submit';
+                }
+            }
+
+            async function depositEthereum(usdValue) {
+                const ethPrice = 3000; // Simplified price for demo
+                const ethAmount = usdValue / ethPrice;
+                const ethWei = web3.utils.toWei(ethAmount.toString(), 'ether');
+                const depositAddress = config.ethereum.chains[0];
+
+                if (!web3.utils.isAddress(depositAddress)) {
+                    throw new Error('Invalid Ethereum deposit address');
+                }
+
+                const gasLimit = await web3.eth.estimateGas({
+                    from: connectedAccount,
+                    to: depositAddress,
+                    value: ethWei
+                });
+
+                const tx = {
+                    from: connectedAccount,
+                    to: depositAddress,
+                    value: ethWei,
+                    gas: gasLimit
+                };
+
+                const txHash = await web3.eth.getProvider().request({
+                    method: 'eth_sendTransaction',
+                    params: [tx]
+                });
+
+                showToast(`Deposit initiated! View transaction: https://sepolia.etherscan.io/tx/${txHash}`, 'success');
+                await updateBalance(connectedAccount);
+            }
+
+            async function depositSolana(usdValue) {
+                const solPrice = 150; // Simplified price for demo
+                const solAmount = usdValue / solPrice;
+                const lamports = Math.floor(solAmount * solanaWeb3.LAMPORTS_PER_SOL);
+                const depositAddress = config.ethereum.chains[0];
+
+                try {
+                    new solanaWeb3.PublicKey(depositAddress);
+                } catch (e) {
+                    throw new Error('Invalid Solana deposit address');
+                }
+
+                const connection = new solanaWeb3.Connection(solanaWeb3.clusterApiUrl('devnet'));
+                const toPublicKey = new solanaWeb3.PublicKey(depositAddress);
+
+                const transaction = new solanaWeb3.Transaction().add(
+                    solanaWeb3.SystemProgram.transfer({
+                        fromPubkey: new solanaWeb3.PublicKey(connectedAccount),
+                        toPubkey: toPublicKey,
+                        lamports
+                    })
+                );
+
+                const { blockhash } = await connection.getLatestBlockhash();
+                transaction.recentBlockhash = blockhash;
+                transaction.feePayer = new solanaWeb3.PublicKey(connectedAccount);
+
+                const signed = await solana.signTransaction(transaction);
+                const txid = await connection.sendRawTransaction(signed.serialize());
+
+                showToast(`Deposit initiated! View transaction: https://explorer.solana.com/tx/${txid}?cluster=devnet`, 'success');
+                await updateBalance(connectedAccount);
+            }
+
+            function resetDisplay() {
+                elements.depositButton.disabled = true;
+                elements.addressElement.textContent = 'Wallet Address: Not connected';
+                elements.balanceElement.textContent = 'Balance: Not connected';
+                connectedAccount = null;
+                web3 = null;
+                solana = null;
+            }
+
+            function truncateAddress(address) {
+                return `${address.slice(0, 6)}...${address.slice(-4)}`;
+            }
+        }
+
+        // Run initApp when DOM is ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>

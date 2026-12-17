@@ -1,0 +1,464 @@
+﻿{% extends 'acc/base.html' %}
+ {% load static %}
+  {% load humanize %}
+   {% block content %}
+
+<body class="hold-transition dark-skin sidebar-mini theme-primary fixed">
+  <div class="wrapper">
+    {% include 'acc/side.html' %}
+
+    <!-- Content Wrapper. Contains page content -->
+    <div class="content-wrapper">
+      <div class="container-full">
+        <!-- Main content -->
+        <section class="content">
+          <div class="row">
+            <div class="col-xl-8 col-12">
+              <div class="row">
+                <div class="col-lg-4 col-12">
+                  <div class="box">
+                    <div class="box-body">
+                      <div
+                        class="no-line-chart d-flex align-items-end justify-content-between"
+                      >
+                        <div>
+                          <div class="top-icon d-flex align-items-center">
+                            <i class="cc ETH" title="ETH"></i>
+                            <i class="cc BTS" title="BTS"></i>
+                            <i class="cc MTR" title="MTR"></i>
+                          </div>
+                          <p class="mb-0">Account Balance</p>
+                          <p class="mb-0">
+                            {{user.accountbalance}} USD
+                            <span
+                              class="badge badge-sm badge-dot badge-success"
+                            ></span>
+                          </p>
+                        </div>
+                        <div id="balance1"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-lg-4 col-12">
+                  <div class="box">
+                    <div class="box-body">
+                      <div
+                        class="no-line-chart d-flex align-items-end justify-content-between"
+                      >
+                        <div>
+                          <div class="top-icon d-flex align-items-center">
+                            <i class="cc ETH" title="ETH"></i>
+                            <i class="cc BTS" title="BTS"></i>
+                            <i class="cc MTR" title="MTR"></i>
+                          </div>
+                          <p class="mb-0">Profit</p>
+                          <p class="mb-0">
+                            ${{user.totalprofit}}USD
+                            <span
+                              class="badge badge-sm badge-dot badge-success"
+                            ></span>
+                          </p>
+                        </div>
+                        <div id="balance1"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-lg-4 col-12">
+                  <div class="box">
+                    <div class="box-body">
+                      <div
+                        class="no-line-chart d-flex align-items-end justify-content-between"
+                      >
+                        <div>
+                          <div class="top-icon d-flex align-items-center">
+                            <i class="cc ETH" title="ETH"></i>
+                            <i class="cc BTS" title="BTS"></i>
+                            <i class="cc MTR" title="MTR"></i>
+                          </div>
+                          <p class="mb-0">Total Trade</p>
+                          <p class="mb-0">
+                            ${{user.amount_in_trade}} USD
+                            <span
+                              class="badge badge-sm badge-dot badge-success"
+                            ></span>
+                          </p>
+                        </div>
+                        <div id="balance1"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-lg-4 col-12">
+                  <div class="box">
+                    <div class="box-body">
+                      <div
+                        class="no-line-chart d-flex align-items-end justify-content-between"
+                      >
+                        <div>
+                          <div class="top-icon d-flex align-items-center">
+                            <i class="cc ETH" title="ETH"></i>
+                            <i class="cc BTS" title="BTS"></i>
+                            <i class="cc MTR" title="MTR"></i>
+                          </div>
+                          <p class="mb-0">Withdrawable Balance</p>
+                          <p class="mb-0">
+                            ${{user.available_amount}} USD
+                            <span
+                              class="badge badge-sm badge-dot badge-success"
+                            ></span>
+                          </p>
+                        </div>
+                        <div id="balance1"></div>
+         
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-lg-4">
+                                 {% url 'userurl:signup' as signup_url %}
+            <div class="mt-4">
+                <label>Your refferal link</label>
+                <div class="input-group mb-3">
+                    <input type="text" id="refer-link" class="form-control copy-text"
+                        value="{{ request.scheme }}://{{ request.get_host }}{{ signup_url }}?ref={{ user.referral_code }}" placeholder="referallink.com/refer"
+                        aria-label="Recipient's username" aria-describedby="basic-addon2" readonly>
+                    <button type="button" class="input-group-text copy cmn-btn"
+                        id="basic-addon2">Copy</button>
+                </div>
+            </div>
+                </div>
+
+                <div class="col">
+                  <script
+                    type="text/javascript"
+                    src="https://files.coinmarketcap.com/static/widget/coinPriceBlock.js"
+                  ></script>
+                  <div
+                    id="coinmarketcap-widget-coin-price-block"
+                    coins="3408,7186,8290,5426,10603"
+                    currency="USD"
+                    theme="dark"
+                    transparent="true"
+                    show-symbol-logo="true"
+                  ></div>
+                </div>
+
+                <div class="col-xl-6 col-lg-6 col-md-6">
+                  <div class="card profile_card">
+                    <div class="card-body">
+                      <!-- TradingView Widget BEGIN -->
+                      <div class="tradingview-widget-container">
+                        <div class="tradingview-widget-container__widget"></div>
+                        <div class="tradingview-widget-copyright">
+                          <a
+                            href="https://www.tradingview.com/"
+                            rel="noopener nofollow"
+                            target="_blank"
+                            ><span class="blue-text"
+                              >Track all markets on TradingView</span
+                            ></a
+                          >
+                        </div>
+                        <script
+                          type="text/javascript"
+                          src="https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js"
+                          async
+                        >
+                          {
+                          "symbol": "BINANCE:BTCUSDT",
+                          "width": "100%",
+                          "height": "100%",
+                          "locale": "en",
+                          "dateRange": "12M",
+                          "colorTheme": "dark",
+                          "isTransparent": true,
+                          "autosize": true,
+                          "largeChartUrl": ""
+                           }
+                        </script>
+                      </div>
+                      <!-- TradingView Widget END -->
+                    </div>
+                  </div>
+                </div>
+                <div class="col-xl-6 col-lg-6 col-md-6">
+                  <div class="card profile_card">
+                    <div class="card-body">
+                      <!-- TradingView Widget BEGIN -->
+                      <div class="tradingview-widget-container">
+                        <div class="tradingview-widget-container__widget"></div>
+                        <div class="tradingview-widget-copyright">
+                          <a
+                            href="https://www.tradingview.com/"
+                            rel="noopener nofollow"
+                            target="_blank"
+                            ><span class="blue-text"
+                              >Track all markets on TradingView</span
+                            ></a
+                          >
+                        </div>
+                        <script
+                          type="text/javascript"
+                          src="https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js"
+                          async
+                        >
+                          {
+                          "symbol": "COINBASE:ETHUSD",
+                          "width": "100%",
+                          "height": "100%",
+                          "locale": "en",
+                          "dateRange": "12M",
+                          "colorTheme": "dark",
+                          "isTransparent": true,
+                          "autosize": true,
+                          "largeChartUrl": ""
+                           }
+                        </script>
+                      </div>
+                      <!-- TradingView Widget END -->
+                    </div>
+                  </div>
+                </div>
+
+                <div class="box">
+                  <div class="box-body">
+                    <!-- TradingView Widget BEGIN -->
+                    <div class="tradingview-widget-container">
+                      <div class="tradingview-widget-container__widget"></div>
+                      <div class="tradingview-widget-copyright">
+                        <a
+                          href="https://www.tradingview.com/markets/cryptocurrencies/prices-all/"
+                          rel="noopener"
+                          target="_blank"
+                          ><span class="blue-text">Crypto markets</span></a
+                        >
+                        by TradingView
+                      </div>
+                      <script
+                        type="text/javascript"
+                        src="https://s3.tradingview.com/external-embedding/embed-widget-screener.js"
+                        async
+                      >
+                        {
+                        "width": "100%",
+                        "height": 500,
+                        "defaultColumn": "overview",
+                        "screener_type": "crypto_mkt",
+                        "displayCurrency": "USD",
+                        "colorTheme": "dark",
+                        "locale": "en"
+                         }
+                      </script>
+                    </div>
+                    <!-- TradingView Widget END -->
+                  </div>
+                </div>
+              </div>
+
+              <div class="box">
+                <div class="box-header with-border">
+                  <h4 class="box-title">Transactions History</h4>
+                </div>
+                <div class="box-body">
+                  <div class="table-responsive">
+                    <table class="table">
+                      <thead>
+                        <tr>
+                          <th>ID</th>
+                          <th>Date</th>
+                          <th>Trade Type</th>
+                          <th>Amount</th>
+                          <th>Symbol</th>
+                          <th>Units</th>
+                          <th>Trade Interval</th>
+                          <th>Market</th>
+                          <th>Total Profit</th>
+                          <th>Status</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {% for i in trans %}
+                        <tr>
+                          <td>{{i.id}}</td>
+                          <td
+                            style="{% if i.status == 'processing' %}color:yellow;{% endif %}"
+                          >
+                            {{i.date | date}}
+                          </td>
+                          <td>{{i.trade_type}}</td>
+                          <td>${{i.amount}}</td>
+                          <td>{{i.symbol}}</td>
+                          <td>{{i.units}}</td>
+                          <td>{{i.trade_interval}} Minute(s)</td>
+
+                          <td>{{i.mode}}</td>
+                          {% if i.status == 'processing' %}
+                          <td style="color: yellow">
+                            ${{i.trade_profit |floatformat:2 }}
+                          </td>
+                          {% else %}
+                          <td
+                            style="color:{% if i.status == 'won' %}green{% else %}red {% endif %}"
+                          >
+                            ${{i.trade_profit |floatformat:2 }}
+                          </td>
+                          {% endif %}
+                          <td
+                            style="{% if i.status == 'processing' %}color:yellow;{% endif %}"
+                          >
+                            {{i.status}}
+                          </td>
+                        </tr>
+                        {% endfor %}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-xl-4 col-12">
+              <div class="box">
+                <div class="box-header">
+                  <h4 class="box-title">News</h4>
+                </div>
+                <div class="box-body pt-0">
+                  <!-- TradingView Widget BEGIN -->
+                  <div class="tradingview-widget-container">
+                    <div class="tradingview-widget-container__widget"></div>
+                    <div class="tradingview-widget-copyright">
+                      <a
+                        href="https://www.tradingview.com/"
+                        rel="noopener nofollow"
+                        target="_blank"
+                        ><span class="blue-text"
+                          >Track all markets on TradingView</span
+                        ></a
+                      >
+                    </div>
+                    <script
+                      type="text/javascript"
+                      src="https://s3.tradingview.com/external-embedding/embed-widget-timeline.js"
+                      async
+                    >
+                      {
+                      "feedMode": "all_symbols",
+                      "isTransparent": true,
+                      "displayMode": "regular",
+                      "width": "100%",
+                      "height": "100%",
+                      "colorTheme": "dark",
+                      "locale": "en"
+                       }
+                    </script>
+                  </div>
+                  <!-- TradingView Widget END -->
+                </div>
+              </div>
+              <!-- <div class="box">
+						<div class="box-header with-border">
+						  <h4 class="box-title">Backest Conditions</h4>
+						</div>
+						<div class="box-body">
+							<form class="dash-form">
+								<div class="form-group">
+								  <select class="form-select">
+									<option>BTC/USD</option>
+									<option>BTC/EURO</option>
+									<option>BTC/GBP</option>
+								  </select>
+								</div>
+								<div class="row form-group">
+									<div class="col input-group date">
+									  <div class="input-group-addon">
+										<i class="fa fa-calendar"></i>
+									  </div>
+									  <input type="text" class="form-control pull-right" id="datepicker">
+									</div>
+									<div class="col input-group date">
+									  <div class="input-group-addon">
+										<i class="fa fa-calendar"></i>
+									  </div>
+									  <input type="text" class="form-control pull-right" id="datepicker2">
+									</div>
+								</div>
+								<div class="form-group">
+								  <select class="form-select">
+									<option>Smin</option>
+									<option>Dmin</option>
+									<option>Jmin</option>
+								  </select>
+								</div>
+								<div class="form-group">
+								  <select class="form-select">
+									<option>Competition 1</option>
+									<option>Competition 2</option>
+									<option>Competition 3</option>
+								  </select>
+								</div>
+								<div class="row">
+									<div class="col-6">
+										<div class="form-group">
+										  <label class="form-label">Exchange Fee (%):</label>
+										  <input type="text" class="form-control" placeholder="0.025">
+										</div>
+									</div>
+									<div class="col-6">
+										<div class="form-group">
+										  <label class="form-label">Open Balance (USD):</label>
+										  <input type="text" class="form-control" placeholder="10,000.00">
+										</div>
+									</div>
+									<div class="col-6">
+										<div class="form-group">
+										  <label class="form-label">Stop Loss (%):</label>
+										  <input type="text" class="form-control">
+										</div>
+									</div>
+									<div class="col-6">
+										<div class="form-group">
+										  <label class="form-label">Take Profit (%):</label>
+										  <input type="text" class="form-control">
+										</div>
+									</div>
+								</div>
+								<div class="d-flex justify-content-between">
+									<button type="submit" class="btn btn-success">Submit</button>
+									<button type="submit" class="btn btn-danger">Cancle</button>
+								</div>
+							</form>
+						</div>
+					</div> -->
+            </div>
+
+            <div class="col-12">
+              <div class="box">
+                <div class="box-body">
+                  <script src="https://price-static.crypto.com/latest/public/static/widget/index.js"></script>
+                  <div
+                    id="crypto-widget-CoinBlocks"
+                    data-theme="dark"
+                    data-design="classic"
+                    data-coin-ids="1120,3452,4911,275,2179,2805,1849"
+                  ></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <!-- /.content -->
+      </div>
+    </div>
+    <!-- /.content-wrapper -->
+
+    <!-- Add the sidebar's background. This div must be placed immediately after the control sidebar -->
+    <div class="control-sidebar-bg"></div>
+  </div>
+  <!-- ./wrapper -->
+
+  <!-- Page Content overlay -->
+</body>
+
+{% endblock content %}
